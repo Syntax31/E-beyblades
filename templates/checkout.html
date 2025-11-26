@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+<style>
+    :root {
+        --accent: #8748ff;
+        --dark1: #120018;
+        --dark2: #1a0024;
+        --dark3: #0b0010;
+    }
+   
+
+    .checkout-wrapper {
+        margin-top: 90px;
+    }
+
+    .checkout-card {
+        background: linear-gradient(180deg, var(--dark1), var(--dark2));
+        border: 1px solid rgba(135, 72, 255, 0.25);
+        border-radius: 16px;
+        padding: 24px;
+        color: white;
+        box-shadow: 0 0 22px rgba(135,72,255,0.25);
+        backdrop-filter: blur(6px);
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        border-left: 4px solid var(--accent);
+        padding-left: 12px;
+    }
+
+    .method-box {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: .25s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .method-box:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+    }
+
+    .method-selected {
+        background: rgba(135, 72, 255, 0.22);
+        border: 2px solid var(--accent) !important;
+        transform: translateY(-3px);
+    }
+
+    .summary-card {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 16px;
+        padding: 20px;
+        color: white;
+        box-shadow: 0 0 18px rgba(135,72,255,0.18);
+    }
+
+    .pay-btn {
+        background: var(--accent);
+        border: none;
+        padding: 14px;
+        font-size: 1.1rem;
+        width: 100%;
+        color: white;
+        border-radius: 14px;
+        transition: .22s;
+        font-weight: 600;
+    }
+
+    .pay-btn:hover {
+        filter: brightness(1.1);
+        transform: translateY(-3px);
+    }
+
+    .product-item {
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+    }
+</style>
+
+<div class="container checkout-wrapper">
+
+    <h2 class="text-white mb-4">
+        <i class="bi bi-credit-card"></i> Checkout
+    </h2>
+
+    <form action="{% url 'ShoppingCart:checkout' %}" method="POST">
+        {% csrf_token %}
+
+        <div class="row g-4">
+
+            <!-- IZQUIERDA -->
+            <div class="col-lg-7">
+
+                <!-- MÉTODO DE ENTREGA -->
+                <div class="checkout-card">
+                    <h4 class="section-title">
+                        <i class="bi bi-truck"></i> Método de entrega
+                    </h4>
+
+                    {% if tienda.ofrece_retiro_en_tienda %}
+                    <label class="method-box" id="box-retiro">
+                        <input type="radio" name="metodo_entrega" value="retiro" class="form-check-input me-2" required>
+                        <div>
+                            <strong>Retiro en tienda</strong><br>
+                            <small class="text-muted">{{ tienda.nombre_tienda }} — {{ tienda.direccion }}</small>
+                        </div>
+                    </label>
+                    {% endif %}
+
+                    {% if tienda.ofrece_delivery %}
+                    <label class="method-box" id="box-delivery">
+                        <input type="radio" name="metodo_entrega" value="delivery" class="form-check-input me-2" required>
+                        <div>
+                            <strong>Envío a domicilio</strong>
+                        </div>
+                    </label>
+                    {% endif %}
+                </div>
+
+                <!-- DATOS DELIVERY -->
+                <div id="delivery-fields" class="checkout-card mt-4" style="display:none;">
+                    <h4 class="section-title">
+                        <i class="bi bi-geo-alt"></i> Datos de envío
+                    </h4>
+
+                    <div class="mb-3">
+                        <label class="form-label text-light">Nombre del receptor</label>
+                        <input type="text" name="nombre_receptor" class="form-control"
+                               placeholder="Ej: Juan Pérez">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-light">Dirección completa</label>
+                        <input type="text" name="direccion_envio" class="form-control"
+                               placeholder="Ej: Calle 123, depto 4B" maxlength="200">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-light">Localidad / Comuna</label>
+                        <input type="text" name="localidad" class="form-control"
+                               placeholder="Ej: Recoleta" maxlength="100">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-light">Instrucciones adicionales (opcional)</label>
+                        <textarea name="referencias_envio" class="form-control" rows="2"
+                                  placeholder="Ej: Entregar en conserjería"></textarea>
+                    </div>
+                </div>
+
+                <!-- PRODUCTOS -->
+                <div class="checkout-card mt-4">
+                    <h4 class="section-title">
+                        <i class="bi bi-bag"></i> Productos en el pedido
+                    </h4>
+
+                    {% for item in items %}
+                    <div class="product-item d-flex align-items-center">
+                        <img src="{{ item.producto.imagen.url }}" class="rounded"
+                             style="width:90px; height:90px; object-fit:cover;">
+
+                        <div class="ms-3">
+                            <strong>{{ item.producto.nombre }}</strong><br>
+                            <span class="text-muted">{{ item.cantidad }} × ${{ item.producto.precio|floatformat:0|intcomma }}</span>
+                        </div>
+
+                        <div class="ms-auto fw-bold">
+                            ${{ item.subtotal|floatformat:0|intcomma }}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- DERECHA -->
+            <div class="col-lg-5">
+
+                <div class="summary-card">
+                    <h4 class="section-title">
+                        <i class="bi bi-receipt"></i> Resumen del pedido
+                    </h4>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <strong>${{ subtotal|floatformat:0|intcomma }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Envío:</span>
+                        <strong>${{ costo_envio_base|floatformat:0|intcomma }}</strong>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <span>Total final:</span>
+                        <strong class="fs-4 text-success">
+                            ${{ total_final|floatformat:0|intcomma }}
+                        </strong>
+                    </div>
+
+                    <button class="pay-btn mt-3" type="submit">
+                        <i class="bi bi-lock-fill"></i> Pagar con MercadoPago
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+
+<script>
+    const boxRetiro = document.getElementById("box-retiro");
+    const boxDelivery = document.getElementById("box-delivery");
+    const deliveryFields = document.getElementById("delivery-fields");
+
+    const radioRetiro = boxRetiro ? boxRetiro.querySelector("input") : null;
+    const radioDelivery = boxDelivery ? boxDelivery.querySelector("input") : null;
+
+    if (radioRetiro) {
+        radioRetiro.addEventListener("change", () => {
+            boxRetiro.classList.add("method-selected");
+            if (boxDelivery) boxDelivery.classList.remove("method-selected");
+            deliveryFields.style.display = "none";
+        });
+    }
+
+    if (radioDelivery) {
+        radioDelivery.addEventListener("change", () => {
+            boxDelivery.classList.add("method-selected");
+            if (boxRetiro) boxRetiro.classList.remove("method-selected");
+            deliveryFields.style.display = "block";
+        });
+    }
+</script>
+
+{% endblock %}

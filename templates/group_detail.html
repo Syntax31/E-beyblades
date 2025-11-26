@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row custom-row">
+        <div class="col-lg-5 col-12 hola " style="margin-top: 150px; padding: 50px;">
+            <!-- Mensajes de éxito -->
+            
+
+            <div class="post-headerRight">
+                <h2>Detalles del Grupo</h2>
+                {% if user.is_authenticated and user == group.administrador %}
+                    <button class="bottonEdit">
+                        <a class="nav-link" href="{% url 'User:editar_grupo' group.id %}">
+                            <i class="bi bi-newspaper"></i>
+                            <span>Editar Grupo</span>
+                        </a>
+                    </button>
+                
+                {% endif %}
+            </div>
+            
+            <!-- Tu contenido de la sección izquierda -->
+            <h5>{{ group.nombre }}</h5>
+            <p><strong>Descripción:</strong> {{ group.descripcion }}</p>
+            <p><strong>Administrador:</strong> {{ group.administrador.username }}</p>
+            <p><strong>Miembros:</strong>
+                {% if group.miembros.exists %}
+                    {% for member in group.miembros.all %}
+                        {{ member.username }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                {% else %}
+                    Este grupo no tiene miembros.
+                {% endif %}
+            </p>
+            
+        </div>
+        <div class="col-lg-7 col-12" style="margin-top: 150px">
+            <h2>Nueva Publicación</h2>
+            <form class="center-text" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="publicar" value="1">
+                {{ post_form.as_p }}
+                <button type="submit" class="button-register">Publicar</button>
+            </form>
+            {% for post in posts %}
+            <div class="post-box" style="margin:55px">
+                <div class="post-header">
+                    <p>{{ post.autor.username }}</p>
+                    <div class="post-date"><p>{{ post.fecha_publicacion }}</p></div>
+                </div>
+                <h3>{{ post.titulo }}</h3>
+                <div class="post-content">
+                    {{ post.contenido|safe }}
+                </div>
+                <div class="post-footer">
+                    {% if post.autor == user or user == group.administrador %}
+                        <!-- Mostrar el botón de eliminar solo si el usuario actual es el autor o el administrador -->
+                        <form method="post" action="{% url 'User:eliminar_publicacion_grupo' post.id %}">
+                            {% csrf_token %}
+                            <button type="submit" style="border-radius:15px" class="button-delete" onclick="confirmarEliminacion()">Eliminar<i class="bi bi-trash3"></i></button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<script>
+    function confirmarEliminacion() {
+        if (confirm('¿Estás seguro de que deseas eliminar esta publicación?')) {
+            // Si el usuario confirma, envía el formulario
+            document.forms[0].submit();
+        } else {
+            // Si el usuario cancela, no se envía el formulario
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* ===== ESTILOS MERCADO ===== */
+    :root{
+        --accent: #6c2bd9;
+        --bg1: #120018;
+        --bg2: #1b002c;
+    }
+
+    .market-container{
+        padding-top: 80px;
+        padding-bottom: 60px;
+    }
+
+    .market-header h1{
+        color: #fff;
+        font-size: 1.8rem;
+        margin: 0;
+    }
+
+    .market-header p{
+        color: #bfb6d9;
+        margin-bottom: 0;
+    }
+
+    /* Buscador */
+    .search-bar input{
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+        border-radius: 10px;
+    }
+
+    .search-bar button{
+        border-radius: 10px;
+        background: var(--accent);
+        border: none;
+        color: #fff;
+    }
+
+    /* Select ordenamiento */
+    .sort-select{
+        background: rgba(255,255,255,0.05);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 10px;
+        padding: 6px;
+    }
+
+    /* Cards de tiendas */
+    .store-card{
+        background: linear-gradient(180deg, var(--bg1), var(--bg2));
+        border: 1px solid rgba(108,43,217,0.25);
+        border-radius: 15px;
+        overflow: hidden;
+        transition: 0.25s ease;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        height: 100%;
+    }
+    .store-card:hover{
+        transform: translateY(-6px);
+        box-shadow: 0 0 25px rgba(108,43,217,0.65);
+    }
+
+    .store-img{
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+
+    .store-card-body{
+        padding: 15px;
+        color: white;
+    }
+
+    .store-name{
+        font-size: 1.3rem;
+        font-weight: bold;
+    }
+
+    .verified-badge{
+        background: #3a7cff;
+        color: white;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        margin-left: 6px;
+    }
+
+    .store-description{
+        font-size: 0.9rem;
+        color: #d8cfff;
+        height: 45px;
+        overflow: hidden;
+    }
+
+    .store-stats{
+        font-size: 0.85rem;
+        color: #ccc;
+    }
+
+    .view-btn{
+        background: var(--accent);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        padding: 6px 12px;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+    .view-btn:hover{
+        filter: brightness(0.9);
+    }
+
+</style>
+
+
+<div class="container market-container">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex flex-column mb-4 market-header">
+        <h1>Mercado Beyblade</h1>
+        <p>Explora todas las tiendas registradas</p>
+    </div>
+
+    <!-- BUSCADOR + ORDENAMIENTO -->
+    <div class="d-flex flex-column flex-md-row align-items-center justify-content-between mb-4 gap-3">
+
+        <!-- Buscador -->
+        <form class="d-flex search-bar" method="get" action="">
+            <input name="q" class="form-control me-2" type="search" placeholder="Buscar tienda..." value="{{ q }}">
+            <button class="btn" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+
+        <!-- Ordenamiento -->
+        <form method="get" class="d-flex gap-2">
+            {% if q %}
+            <input type="hidden" name="q" value="{{ q }}">
+            {% endif %}
+
+            <select name="sort" class="sort-select" onchange="this.form.submit()">
+                <option value="">Ordenar por...</option>
+                <option value="visitas" {% if sort == 'visitas' %}selected{% endif %}>Más visitadas</option>
+                <option value="productos" {% if sort == 'productos' %}selected{% endif %}>Más productos</option>
+                <option value="nuevas" {% if sort == 'nuevas' %}selected{% endif %}>Más nuevas</option>
+            </select>
+
+            <button class="btn btn-outline-light" name="verificadas" value="1"
+                style="border-radius:8px; border-color:#6c2bd9;">
+                Solo verificadas
+            </button>
+        </form>
+
+    </div>
+
+
+    <!-- LISTA DE TIENDAS -->
+    <div class="row g-4">
+
+        {% for tienda in tiendas %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+
+            <article class="store-card">
+
+                <!-- Imagen -->
+                {% if tienda.imagen %}
+                <img src="{{ tienda.imagen.url }}" class="store-img">
+                {% else %}
+                <img src="{% static 'images/no_product.png' %}" class="store-img">
+                {% endif %}
+
+                <!-- Info -->
+                <div class="store-card-body">
+                    <div class="store-name">
+                        {{ tienda.nombre_tienda }}
+
+                        {% if tienda.verificada %}
+                        <span class="verified-badge">✔ Verificada</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="store-description">{{ tienda.descripcion|truncatewords:18 }}</p>
+
+                    <p class="store-stats">
+                        🛒 {{ tienda.productos.count }} productos <br>
+                        👁 {{ tienda.visitas.count|default:0 }} visitas
+                    </p>
+
+                    <a href="{% url 'Store:ver_tienda' tienda.id %}" class="btn view-btn mt-2 w-100">
+                        Ver tienda
+                    </a>
+                </div>
+
+            </article>
+
+        </div>
+        {% empty %}
+        <p class="text-white">Aún no hay tiendas registradas.</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

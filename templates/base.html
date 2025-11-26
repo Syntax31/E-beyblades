@@ -1,0 +1,277 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>E-Beyblade</title>
+
+    <!-- BOOTSTRAP + ICONOS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- BOOTSTRAP JS (NECESARIO PARA MODALS) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- ESTILOS GLOBALES -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dark-mode.css' %}">
+
+    <style>
+        /* NAVBAR SUPERIOR */
+        .navbar-eb {
+            background: linear-gradient(90deg, #0b0b0b, #2b0054);
+            padding: 10px 15px;
+            box-shadow: 0 0 12px rgba(108, 43, 217, 0.6);
+            z-index: 10000;
+        }
+
+        /* LOGO NAVBAR */
+        .logo-nav {
+            width: 120px;
+        }
+
+        /* BOTÓN LATERAL */
+        .menu-btn {
+            border: none;
+            background: transparent;
+            font-size: 26px;
+            color: #c7aaff;
+        }
+
+        .menu-btn:hover {
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* SIDEBAR */
+        .sidebar-eb {
+            position: fixed;
+            top: 0;
+            left: -260px; /* Por defecto cerrado */
+            width: 260px;
+            height: 100%;
+            background: #140020;
+            box-shadow: 3px 0 12px rgba(108, 43, 217, 0.5);
+            padding: 20px;
+            transition: 0.35s ease;
+            z-index: 9999;
+        }
+
+        /* SIDEBAR ABIERTO (ACTIVO) */
+        .sidebar-eb.active {
+            left: 0;
+        }
+
+        .sidebar-eb a {
+            color: #e6d6ff;
+            text-decoration: none;
+            padding: 10px 0;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .sidebar-eb a:hover {
+            color: #b782ff;
+            transform: translateX(5px);
+        }
+
+        /* DARK MODE SWITCH */
+        .dark-toggle {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #d8c2ff;
+        }
+
+        /* ESPACIADO DEL CONTENIDO */
+        main {
+            padding-top: 90px;
+            min-height: 100vh;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar-eb fixed-top d-flex justify-content-between align-items-center">
+
+        <!-- BOTÓN MENÚ -->
+        <button class="menu-btn" onclick="toggleSidebar()">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <!-- LOGO -->
+        <a href="{% url 'User:pagina_inicio' %}">
+            <img src="{% static 'images/LOGOE-BEYBLADE.png' %}" class="logo-nav">
+        </a>
+
+        <!-- ESPACIADOR PARA CENTRAR LOGO -->
+        <div style="width:40px;"></div>
+        <!-- CARRITO A LA DERECHA -->
+        <a href="{% url 'ShoppingCart:ver_carrito' %}" 
+        class="position-relative ms-auto me-2">
+
+            <i class="bi bi-cart3" style="font-size: 24px; color: #c7aaff;"></i>
+
+            {% if user.is_authenticated and user.cart.total_items > 0 %}
+                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle p-1">
+                    {{ user.cart.total_items }}
+                </span>
+            {% endif %}
+        </a>
+
+
+    </nav>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar" class="sidebar-eb">
+
+        <h4 class="text-white mb-3">Menú</h4>
+
+        {% if user.is_authenticated %}
+
+            {# Si es cuenta TIENDA: mostrar solo enlace a gestionar/listar productos #}
+            {% if user.storeprofile.tipo_cuenta == "tienda" %}
+                <a href="{% url 'Store:productos_list' %}" style="margin-top:100px">
+                    <i class="bi bi-list"></i> Mis Productos
+                </a>
+
+                <a href="{% url 'User:dashboard_tienda' %}">
+                    <i class="bi bi-shop"></i> Panel de Tienda
+                </a>
+
+                <a href="{% url 'User:logout' %}">
+                    <i class="bi bi-door-open"></i> Cerrar sesión
+                </a>
+               {% if request.user.is_authenticated and request.user.storeprofile %}
+
+                {% if request.user.storeprofile.mp_connected %}
+                    <a href="#" class="nav-link text-success fw-bold">
+                        <i class="bi bi-check-circle-fill"></i> MercadoPago conectado
+                    </a>
+                {% else %}
+                        <a href="{% url 'ShoppingCart:mp_connect' %}" class="nav-link fw-bold" style="color:#8748ff;">
+                            <i class="bi bi-link-45deg"></i> Conectar MercadoPago
+                        </a>
+                    {% endif %}
+
+                {% endif %}
+
+
+            {# Si es cuenta USUARIO: mostrar menú completo #}
+            {% else %}
+                <a href="{% url 'User:dashboard' %}" style="margin-top:100px">
+                    <i class="bi bi-person-circle"></i> Mi Perfil
+                </a>
+
+                <a href="{% url 'User:register' %}">
+                    <i class="bi bi-pencil-square"></i> Editar Perfil
+                </a>
+
+                <a href="{% url 'Store:mercado' %}">
+                    <i class="bi bi-bag"></i> Mercado
+                </a>
+
+
+                <a href="#">
+                    <i class="bi bi-people"></i> Equipos / Clanes (Pronto)
+                </a>
+
+                <a href="#">
+                    <i class="bi bi-trophy"></i> Torneos (Pronto)
+                </a>
+
+                <a href="{% url 'User:logout' %}">
+                    <i class="bi bi-door-open"></i> Cerrar sesión
+                </a>
+            {% endif %}
+
+        {% else %}
+
+            <a href="{% url 'User:login' %}" style="margin-top:100px">
+                <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+            </a>
+
+            <a href="{% url 'User:register' %}">
+                <i class="bi bi-person-plus"></i> Registro Usuario
+            </a>
+
+            <a href="{% url 'User:register_store' %}">
+                <i class="bi bi-shop"></i> Registro Tienda
+            </a>
+
+        {% endif %}
+    <div class="dark-toggle" style="display: none !important;">
+        <i class="bi bi-moon"></i>
+        <label for="darkSwitch">Modo oscuro</label>
+        <input type="checkbox" id="darkSwitch">
+    </div>
+
+
+    </div>
+
+    <!-- CONTENIDO -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- SCRIPTS -->
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+
+        // ABRIR AUTOMÁTICAMENTE SI navbar_open ES TRUE
+        {% if navbar_open %}
+            document.addEventListener("DOMContentLoaded", function() {
+                document.getElementById("sidebar").classList.add("active");
+            });
+        {% endif %}
+    </script>
+
+    <script src="{% static 'js/dark-mode-switch.min.js' %}"></script>
+    <!-- ============================ -->
+<!-- 🎉 NOTIFICACIONES (TOASTS) -->
+<!-- ============================ -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 20000;">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast align-items-center text-white 
+                    {% if message.tags == 'success' %}bg-success{% elif message.tags == 'error' %}bg-danger
+                    {% elif message.tags == 'warning' %}bg-warning text-dark{% else %}bg-primary{% endif %}"
+                    role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var toastElList = [].slice.call(document.querySelectorAll('.toast'))
+            toastElList.map(function (toastEl) {
+                var t = new bootstrap.Toast(toastEl)
+                t.show()
+            })
+        })
+    </script>
+
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-5 text-white">
+    <h2 class="mb-4">🔗 Conectar MercadoPago</h2>
+
+    <div class="card bg-dark p-4 border border-purple" style="border-radius: 12px;">
+        <form method="POST">
+            {% csrf_token %}
+
+            <h4 class="mb-3 text-purple">Credenciales de Prueba</h4>
+
+            <label class="form-label">Public Key (test)</label>
+            <input type="text" class="form-control mb-3"
+                   name="mp_public_key_test"
+                   value="{{ tienda.mp_public_key_test }}">
+
+            <label class="form-label">Access Token (test)</label>
+            <input type="text" class="form-control mb-4"
+                   name="mp_access_token_test"
+                   value="{{ tienda.mp_access_token_test }}">
+
+            <hr class="my-4 text-light">
+
+            <h4 class="mb-3 text-purple">Credenciales de Producción</h4>
+
+            <label class="form-label">Public Key (prod)</label>
+            <input type="text" class="form-control mb-3"
+                   name="mp_public_key_prod"
+                   value="{{ tienda.mp_public_key_prod }}">
+
+            <label class="form-label">Access Token (prod)</label>
+            <input type="text" class="form-control mb-4"
+                   name="mp_access_token_prod"
+                   value="{{ tienda.mp_access_token_prod }}">
+
+            <button class="btn btn-purple w-100 mt-3">Guardar Credenciales</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .text-purple { color: #b57aff; }
+    .border-purple { border-color: #b57aff !important; }
+    .btn-purple {
+        background: #8a2be2;
+        color: white;
+        padding: 10px;
+        font-size: 1.1rem;
+        border-radius: 10px;
+    }
+    .btn-purple:hover { filter: brightness(1.1); }
+</style>
+
+{% endblock %}

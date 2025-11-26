@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container" style="padding-top: 100px; max-width:700px;">
+
+    <h2 class="text-white mb-4">Agregar Beyblade</h2>
+
+  
+
+    <!-- FORMULARIO -->
+    <div class="card bg-dark text-white" style="border: 2px solid #6c2bd9;">
+        <div class="card-body">
+
+            <form method="POST" enctype="multipart/form-data"
+                  action="{% url 'Coleccion:agregar_beyblade'  coleccion.id %}">
+
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre del Beyblade</label>
+                    {{ form.nombre }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Generación</label>
+                    {{ form.generacion }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Tipo</label>
+                    {{ form.tipo }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fabricante</label>
+                    {{ form.fabricante }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Serie</label>
+                    {{ form.serie }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Parte 1</label>
+                    {{ form.parte1 }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Parte 2</label>
+                    {{ form.parte2 }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Parte 3</label>
+                    {{ form.parte3 }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Rareza</label>
+                    {{ form.rareza }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Imagen del Beyblade</label>
+                    {{ form.imagen }}
+                </div>
+
+                <button type="submit" 
+                        class="btn btn-purple mt-3"
+                        style="background-color:#6c2bd9; border-color:#6c2bd9;">
+                    Guardar Beyblade
+                </button>
+
+                <a href="{% url 'Coleccion:list_colecciones' %}"
+                   class="btn btn-secondary ms-2 mt-3">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

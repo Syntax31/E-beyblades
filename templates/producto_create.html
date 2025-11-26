@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container" style="padding-top: 100px; max-width: 700px;">
+
+    <div class="card" style="background:#1b002c; border:2px solid #6c2bd9; color:white;">
+        <div class="card-body">
+
+            <h2 class="mb-3" style="color:#b08cff;">Registrar nuevo producto</h2>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre del producto</label>
+                    {{ form.nombre }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    {{ form.descripcion }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Precio</label>
+                    {{ form.precio }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Stock</label>
+                    {{ form.stock }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Imagen</label>
+                    {{ form.imagen }}
+                </div>
+
+                <button class="btn btn-purple" style="background:#6c2bd9;">Guardar producto</button>
+
+                <a href="{% url 'Store:productos_list' %}" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}
+{% block content %}
+
+<style>
+    body {
+        background: radial-gradient(circle at top left, #1a0033, #0d001a);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .cart-container {
+        margin-top: 100px;
+        margin-bottom: 80px;
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cart-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 35px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-shadow: 0 0 12px rgba(135,72,255,0.6);
+    }
+
+    .cart-title i {
+        color: #b47aff;
+        font-size: 2.6rem;
+    }
+
+    /* Cards */
+    .cart-card {
+        background: rgba(255,255,255,0.05);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(135,72,255,0.25);
+        padding: 22px;
+        border-radius: 18px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        box-shadow: 0 8px 25px rgba(135,72,255,0.25);
+        transition: 0.3s ease;
+    }
+
+    .cart-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 12px 35px rgba(135,72,255,0.45);
+    }
+
+    .cart-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 14px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 2px solid rgba(255,255,255,0.15);
+        box-shadow: 0 0 12px rgba(255,255,255,0.1);
+    }
+
+    .cart-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.3s;
+    }
+
+    .cart-img img:hover {
+        transform: scale(1.08);
+    }
+
+    .product-name {
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 6px;
+    }
+
+    .price-text {
+        color: #d4c3ff;
+        font-size: 1.1rem;
+    }
+
+    .subtotal-text {
+        color: #fff;
+        font-weight: bold;
+        font-size: 1.15rem;
+        margin-top: 4px;
+    }
+
+    .quantity-input {
+        width: 70px !important;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.25);
+        color: white;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .qty-btn {
+        background: linear-gradient(90deg, #1dd65f, #3ef07a);
+        border: none;
+        color: #000;
+        font-weight: bold;
+        padding: 6px 14px;
+        border-radius: 10px;
+        transition: .25s;
+        box-shadow: 0 0 10px rgba(29,214,95,0.4);
+    }
+    .qty-btn:hover {
+        transform: scale(1.05);
+        filter: brightness(1.1);
+    }
+
+    .remove-btn {
+        background: linear-gradient(90deg, #ff4e4e, #ff7a7a);
+        border: none;
+        padding: 8px 14px;
+        color: white;
+        border-radius: 10px;
+        transition: .25s;
+        box-shadow: 0 0 10px rgba(255,78,78,0.4);
+    }
+
+    .remove-btn:hover {
+        transform: scale(1.05);
+        filter: brightness(1.15);
+    }
+
+    /* TOTAL SECTION */
+    .total-box {
+        margin-top: 50px;
+        text-align: end;
+        position: sticky;
+        bottom: 20px;
+        background: rgba(0,0,0,0.4);
+        backdrop-filter: blur(10px);
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 0 20px rgba(135,72,255,0.35);
+    }
+
+    .total-amount {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 15px;
+        text-shadow: 0 0 10px rgba(135,72,255,0.6);
+    }
+
+    .checkout-btn {
+    background: linear-gradient(90deg, #8748ff, #b47aff);
+    border: none;
+    padding: 16px 40px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    border-radius: 14px;
+    color: white;
+    transition: .3s;
+    box-shadow: 0 0 20px rgba(135,72,255,0.55);
+    text-decoration: none;   /* 🔹 elimina la línea en el texto */
+    display: inline-block;   /* asegura que se comporte como botón */
+    }
+
+    .checkout-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 0 35px rgba(135,72,255,0.85);
+        background: linear-gradient(90deg, #0066ff, #3399ff); /* 🔹 cambia a azul */
+        color: #fff; /* mantiene el texto blanco */
+    }
+
+</style>
+
+<div class="container cart-container">
+
+    <h2 class="cart-title">
+        <i class="bi bi-cart-fill"></i>
+        Mi Carrito
+    </h2>
+
+    {% if items %}
+        <div class="d-flex flex-column gap-4">
+            {% for item in items %}
+            <div class="cart-card">
+                <div class="cart-img">
+                    {% if item.producto.imagen %}
+                        <img src="{{ item.producto.imagen.url }}">
+                    {% else %}
+                        <img src="{% static 'images/no_product.png' %}">
+                    {% endif %}
+                </div>
+
+                <div class="flex-grow-1">
+                    <div class="product-name">{{ item.producto.nombre }}</div>
+                    <div class="price-text">Precio: ${{ item.producto.precio|floatformat:0|intcomma }}</div>
+                    <div class="subtotal-text">Subtotal: ${{ item.subtotal|floatformat:0|intcomma }}</div>
+                </div>
+
+                <div>
+                    <form method="post" action="{% url 'ShoppingCart:update_cart_item' item.id %}" class="d-flex">
+                        {% csrf_token %}
+                        <input type="number" name="cantidad" value="{{ item.cantidad }}" min="1"
+                               class="form-control quantity-input me-2">
+                        <button class="qty-btn">OK</button>
+                    </form>
+                </div>
+
+                <div>
+                    <form method="post" action="{% url 'ShoppingCart:remove_cart_item' item.id %}">
+                        {% csrf_token %}
+                        <button class="remove-btn"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="total-box">
+            <div class="total-amount">Total: ${{ total|floatformat:0|intcomma }}</div>
+            <a href="{% url 'ShoppingCart:checkout' %}" class="checkout-btn">
+                Proceder al pago
+            </a>
+
+        </div>
+    {% else %}
+        <p class="text-white text-center mt-5">Tu carrito está vacío 🛒</p>
+    {% endif %}
+</div>
+
+{% endblock %}

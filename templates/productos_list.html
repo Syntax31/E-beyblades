@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  :root{
+    --accent: #6c2bd9;
+    --bg-dark-1: #120018;
+    --bg-dark-2: #1b002c;
+    --card-border: rgba(108,43,217,0.18);
+  }
+
+  .products-container{
+    padding-top: 60px;
+    padding-bottom: 60px;
+  }
+
+  /* Cabecera */
+  .page-header h1{
+    font-size: 1.6rem;
+    margin: 0;
+    color: #ffffff;
+  }
+  .page-header p {
+    margin: 0;
+    color: #bfb6d9;
+    font-size: .9rem;
+  }
+
+  /* Buscador y botones */
+  .search-input .form-control{
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    color: #fff;
+    border-radius: 8px;
+  }
+  .btn-create{
+    background: var(--accent);
+    color: #fff;
+    border-radius: 12px;
+    border: none;
+  }
+  .btn-create:hover{ filter: brightness(.95); }
+
+  /* Tarjetas de producto */
+  .product-card{
+    background: linear-gradient(180deg,var(--bg-dark-1),var(--bg-dark-2));
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .product-card:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(108,43,217,0.12);
+  }
+
+  .product-card .ratio img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition: transform .5s ease;
+  }
+  .product-card:hover .ratio img{
+    transform: scale(1.06);
+  }
+
+  .product-card h5{
+    color: #fff;
+    font-size: 1.05rem;
+  }
+  .product-card small{
+    color: #bfb6d9;
+  }
+  .product-card .card-text{
+    color: #d7cfe8;
+  }
+
+  .price{
+    color: #ffd166;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .stock-badge{
+    background: #fff;
+    color: #1b002c;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: .85rem;
+  }
+
+  /* Filtros */
+  .filter-btn {
+      border: 1px solid #6c2bd9;
+      background: rgba(20, 0, 40, 0.6);
+      color: white;
+      padding: 6px 15px;
+      font-size: 0.95rem;
+      border-radius: 20px;
+      transition: 0.2s;
+      margin-right: 8px;
+      margin-bottom: 8px;
+  }
+  .filter-btn:hover { background: #6c2bd9; }
+  .filter-btn.active { background: #6c2bd9; font-weight: bold; }
+
+  .filter-btn2 {
+      border: 1px solid #6c2bd9;
+      background: rgba(20, 0, 40, 0.5);
+      color: white;
+      padding: 0px 10px;
+      font-size: 0.78rem;
+      border-radius: 14px;
+      transition: 0.2s;
+      margin-right: 5px;
+      margin-bottom: 5px;
+  }
+  .filter-btn2:hover { background: #6c2bd9; }
+  .filter-btn2.active { background: #6c2bd9; font-weight: bold; }
+
+  /* Modal Crear Producto */
+  .modal-content.custom-modal{
+    background: linear-gradient(180deg,#120018,#1b002c);
+    border: 1px solid var(--card-border);
+    color: #fff;
+    border-radius: 12px;
+  }
+
+  .modal-header .btn-close{ filter: invert(1); }
+
+  /* Estilos reales de inputs / selects */
+  .custom-modal .form-control,
+  .custom-modal .form-select,
+  .custom-modal textarea {
+      background: rgba(255,255,255,0.05) !important;
+      border: 1px solid rgba(255,255,255,0.15) !important;
+      color: #fff !important;
+      border-radius: 8px;
+      padding: .5rem .75rem;
+  }
+
+  ::placeholder { color: #cfc6e8 !important; }
+
+  .custom-modal select option {
+      background: #1b002c !important;
+      color: #fff !important;
+  }
+
+  .custom-modal label{
+      color: #ffffff !important;
+      font-weight: 600;
+      font-size: .9rem;
+  }
+
+</style>
+
+<div class="container products-container">
+
+  <!-- Encabezado -->
+  <div class="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 mb-4 page-header">
+    <div>
+      <h1 class="mb-1">Administrar Productos</h1>
+      <p class="small">Gestiona tu catálogo de artículos Beyblade</p>
+    </div>
+
+    <div class="d-flex gap-2 align-items-center">
+      <form class="d-flex search-input" method="get" action="">
+        <input name="q" class="form-control form-control-sm me-2" type="search" placeholder="Buscar producto...">
+        <button class="btn btn-outline-light btn-sm" type="submit">
+          <i class="bi bi-search"></i>
+        </button>
+      </form>
+
+      <button class="btn btn-create btn-lg" data-bs-toggle="modal" data-bs-target="#modalCrearProducto">
+        <i class="bi bi-plus-circle me-1"></i> Crear Producto
+      </button>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <h5 class="text-white mb-2">Filtrar productos por categoría:</h5>
+
+  <!-- Botón: TODOS -->
+  <a href="?categoria=" class="filter-btn {% if not categoria_filtro %}active{% endif %}">
+      Todos
+  </a>
+
+  {% for value, label in categorias %}
+      <a href="?categoria={{ value }}" class="filter-btn {% if categoria_filtro == value %}active{% endif %}">
+          {{ label }}
+      </a>
+  {% endfor %}
+
+  <!-- SUBCATEGORÍAS -->
+  {% if subcategorias %}
+  <div class="mt-4 mb-3">
+      <h5 class="text-white mb-2">Subcategorías:</h5>
+
+      <a href="?categoria={{ categoria_filtro }}&subcategoria=" class="filter-btn2 {% if not subcategoria_filtro %}active{% endif %}">
+          Todas
+      </a>
+
+      {% for value, label in subcategorias %}
+          <a href="?categoria={{ categoria_filtro }}&subcategoria={{ value }}" class="filter-btn2 {% if subcategoria_filtro == value %}active{% endif %}">
+              {{ label }}
+          </a>
+      {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- LISTA DE PRODUCTOS -->
+  {% for categoria, productos in productos_por_categoria.items %}
+  <section class="mb-5">
+    <h3 class="h5 text-white">{{ categoria }}</h3>
+    <div class="row g-3">
+
+      {% for p in productos %}
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <article class="card product-card h-100 text-white">
+
+          <div class="ratio ratio-4x3 overflow-hidden">
+            {% if p.imagen %}
+              <img src="{{ p.imagen.url }}" class="card-img-top">
+            {% else %}
+              <img src="{% static 'images/no_product.png' %}" class="card-img-top">
+            {% endif %}
+          </div>
+
+          <div class="card-body d-flex flex-column">
+            <h5>{{ p.nombre }}</h5>
+            <small>{{ p.get_subcategoria_display }}</small>
+            <p class="card-text">{{ p.descripcion|truncatewords:15 }}</p>
+
+            <div class="mt-auto d-flex justify-content-between">
+              <div>
+                <div class="price">${{ p.precio|floatformat:0 }}</div>
+                <div class="mt-1"><span class="stock-badge">Stock: {{ p.stock }}</span></div>
+              </div>
+
+              <div class="btn-group">
+                <a href="#" class="btn btn-sm btn-outline-light"><i class="bi bi-pencil"></i></a>
+                <a href="#" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
+                <a href="#" class="btn btn-sm btn-light text-dark"><i class="bi bi-eye"></i></a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+
+    </div>
+  </section>
+  {% endfor %}
+
+</div>
+
+<!-- ===================== -->
+<!-- MODAL CREAR PRODUCTO -->
+<!-- ===================== -->
+
+<div class="modal fade" id="modalCrearProducto" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content custom-modal">
+
+      <div class="modal-header border-0">
+        <h5 class="modal-title">Registrar Producto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data" action="{% url 'Store:crear_producto' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">Nombre del producto</label>
+              {{ form.nombre }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Precio</label>
+              {{ form.precio }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Categoría</label>
+              {{ form.categoria }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Subcategoría</label>
+              {{ form.subcategoria }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Stock</label>
+              {{ form.stock }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Imagen del producto</label>
+              {{ form.imagen }}
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Descripción</label>
+              {{ form.descripcion }}
+            </div>
+
+          </div>
+        </div>
+
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-save">Guardar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

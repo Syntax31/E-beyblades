@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="modal-header" style="border-bottom:1px solid #6c2bd9;">
+    <h5 class="modal-title">Editar colección</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+
+    {% if errores_lista %}
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+        {% for label, error in errores_lista %}
+            <li><strong>{{ label }}:</strong> {{ error }}</li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data"
+          action="{% url 'Coleccion:editar_coleccion' coleccion.id %}">
+
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            {{ form.nombre }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            {{ form.descripcion }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Tipo de colección</label>
+            {{ form.tipo_coleccion }}
+        </div>
+
+
+        <div class="mb-3">
+            <label class="form-label">Privacidad</label>
+
+            {% if bloqueado_publica %}
+                <div class="alert alert-danger py-2">
+                    <strong>Advertencia:</strong> Ya tienes 5 colecciones públicas.  
+                    No puedes marcar esta colección como <strong>pública</strong>.
+                </div>
+
+                <!-- SELECT VISIBLE PERO NO EDITABLE -->
+                <select class="form-select" readonly>
+                    <option value="privada" {% if coleccion.privacidad == "privada" %}selected{% endif %}>
+                        Privada
+                    </option>
+                    <option value="publica" disabled>Pública (límite alcanzado)</option>
+                </select>
+
+                <!-- CAMPO OCULTO QUE SÍ SE ENVÍA -->
+                <input type="hidden" name="privacidad" value="{{ coleccion.privacidad }}">
+
+            {% else %}
+                <!-- Campo PRIVACIDAD normal -->
+                {{ form.privacidad }}
+            {% endif %}
+        </div>
+
+
+
+        <div class="mb-3">
+            <label class="form-label">Imagen de portada</label><br>
+
+            {% if coleccion.imagen_portada %}
+                <img src="{{ coleccion.imagen_portada.url }}"
+                     class="mb-2" style="max-width:100%; border-radius:8px;">
+            {% endif %}
+
+            {{ form.imagen_portada }}
+        </div>
+
+        <button type="submit"
+                class="btn btn-purple"
+                style="background-color:#6c2bd9; border-color:#6c2bd9;">
+            Guardar cambios
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

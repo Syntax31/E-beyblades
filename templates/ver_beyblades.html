@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+/* --- CARTA PRINCIPAL --- */
+.bey-card {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 2px solid #6c2bd9;
+    box-shadow: 0 0 15px rgba(108, 43, 217, 0.4);
+    transition: 0.3s;
+    background: black;
+}
+.bey-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 25px rgba(108, 43, 217, 0.8);
+}
+.bey-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* --- ICONO DE TIPO --- */
+.bey-type-icon {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 6px 12px;
+    border-radius: 25px;
+    color: white;
+    font-size: 1.2rem;
+    backdrop-filter: blur(4px);
+    z-index: 20;
+}
+.bey-type-icon.ataque { background: rgba(255, 40, 40, 0.75); }
+.bey-type-icon.defensa { background: rgba(40, 120, 255, 0.75); }
+.bey-type-icon.resistencia { background: rgba(40, 200, 40, 0.75); }
+.bey-type-icon.equilibrio { background: rgba(255, 180, 40, 0.75); }
+
+/* --- NOMBRE DENTRO DE LA CARTA --- */
+.bey-title {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    color: white;
+    font-size: 1.2rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    z-index: 10;
+}
+
+/* --- INFO BAJO LA CARTA --- */
+.bey-info {
+    background: rgba(20, 0, 40, 0.8);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #6c2bd9;
+    color: white;
+}
+
+/* --- BOTONES DE FILTRO --- */
+.filter-btn {
+    border: 1px solid #6c2bd9;
+    background: rgba(20, 0, 40, 0.6);
+    color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    transition: 0.2s;
+}
+.filter-btn:hover {
+    background: #6c2bd9;
+}
+.filter-btn.active {
+    background: #6c2bd9;
+    font-weight: bold;
+}
+
+/* --- BARRA DE ORDENAMIENTO --- */
+.sort-select {
+    background: rgba(20,0,40,0.7);
+    color: white;
+    border: 1px solid #6c2bd9;
+}
+</style>
+
+
+<div class="container" style="padding-top: 100px;">
+    <a href="{% url 'Coleccion:list_colecciones' %}" 
+    class="btn btn-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Volver a Colecciones
+    </a>
+
+    <!-- TÍTULO Y CANTIDAD -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white">Colección: {{ coleccion.nombre }}</h2>
+
+        <span class="badge"
+              style="background:#6c2bd9; font-size:1rem; padding:10px 15px;">
+              {{ items|length }} Beyblades
+        </span>
+    </div>
+
+    <!-- ORDENAR POR -->
+    <div class="mb-4 text-white">
+        <label class="fw-bold me-2">Ordenar por:</label>
+        <select id="sortSelect" class="sort-select" onchange="ordenarBeyblades()">
+            <option value="nombre">Nombre</option>
+            <option value="generacion">Generación</option>
+            <option value="tipo">Tipo</option>
+            <option value="rareza">Rareza</option>
+        </select>
+    </div>
+
+    <!-- FILTROS POR TIPO -->
+    <div class="mb-4">
+        <button class="filter-btn active" onclick="filtrar('todos')">Todos</button>
+        <button class="filter-btn" onclick="filtrar('ataque')">Ataque</button>
+        <button class="filter-btn" onclick="filtrar('defensa')">Defensa</button>
+        <button class="filter-btn" onclick="filtrar('resistencia')">Resistencia</button>
+        <button class="filter-btn" onclick="filtrar('equilibrio')">Equilibrio</button>
+    </div>
+
+    <!-- LISTA DE BEYS -->
+    <div class="row" id="beybladeGrid">
+
+        {% for item in items %}
+        <div class="col-md-4 mb-4 bey-item" data-tipo="{{ item.beyblade.tipo }}" data-nombre="{{ item.beyblade.nombre }}" data-generacion="{{ item.beyblade.generacion }}" data-rareza="{{ item.beyblade.rareza|default:"Z" }}">
+
+            <div class="bey-card">
+
+                <!-- ICONO -->
+                <div class="bey-type-icon {{ item.beyblade.tipo }}">
+                    {% if item.beyblade.tipo == "ataque" %}
+                        <i class="bi bi-lightning-fill"></i>
+                    {% elif item.beyblade.tipo == "defensa" %}
+                        <i class="bi bi-shield-fill"></i>
+                    {% elif item.beyblade.tipo == "resistencia" %}
+                        <i class="bi bi-arrow-repeat"></i>
+                    {% elif item.beyblade.tipo == "equilibrio" %}
+                        <i class="bi bi-diagram-3-fill"></i>
+                    {% endif %}
+                </div>
+
+                <!-- IMAGEN -->
+                {% if item.beyblade.imagen %}
+                <img src="{{ item.beyblade.imagen.url }}" class="bey-img">
+                {% else %}
+                <img src="{% static 'images/default_bey.jpg' %}" class="bey-img">
+                {% endif %}
+
+                <!-- NOMBRE -->
+                <div class="bey-title">
+                    {{ item.beyblade.nombre }}
+                </div>
+            </div>
+
+            <!-- INFO DEBAJO -->
+            <div class="bey-info mt-2">
+                <p><strong>Generación:</strong> {{ item.beyblade.get_generacion_display }}</p>
+                <p><strong>Fabricante:</strong> {{ item.beyblade.fabricante }}</p>
+                <p><strong>Rareza:</strong> {{ item.beyblade.rareza|default:"Normal" }}</p>
+                <p><strong>Cantidad:</strong> {{ item.cantidad }}</p>
+                <p><strong>Condición:</strong> {{ item.get_condicion_display }}</p>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- ========================================= -->
+<!-- SCRIPTS FILTRO Y ORDENAMIENTO -->
+<!-- ========================================= -->
+
+<script>
+/* FILTRAR POR TIPO */
+function filtrar(tipo) {
+    document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+    event.target.classList.add("active");
+
+    document.querySelectorAll(".bey-item").forEach(card => {
+        if (tipo === "todos" || card.dataset.tipo === tipo) {
+            card.style.display = "block";
+        } else {
+            card.style.display = "none";
+        }
+    });
+}
+
+/* ORDENAR POR */
+function ordenarBeyblades() {
+    let criterio = document.getElementById("sortSelect").value;
+    let grid = document.getElementById("beybladeGrid");
+    let cards = Array.from(grid.children);
+
+    cards.sort((a,b) => {
+        let A = a.dataset[criterio].toLowerCase();
+        let B = b.dataset[criterio].toLowerCase();
+        return A.localeCompare(B);
+    });
+
+    cards.forEach(c => grid.appendChild(c));
+}
+</script>
+
+{% endblock %}

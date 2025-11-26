@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+     body {
+        background-image: url("{% static 'images/fondo4k2.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+    }
+
+    .bottonEdit {
+        border: 3px solid purple;
+        background-color: black;
+        color: white;
+        border-radius: 5px;
+        height: 55px;
+        width: 160px; /* un poco más ancho para textos largos */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: 0.2s;
+    }
+
+    .bottonEdit:hover {
+        background-color: rgb(40, 0, 40);
+        transform: scale(1.05);
+    }
+
+    .bottonEdit a {
+        text-decoration: none;
+        color: white;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+
+    h1, p {
+        text-align: center;
+        color: white;
+    }
+</style>
+
+    
+<div class="container">
+    DADA
+
+    <div class="row justify-content-center" style="height: 50vh;">
+        
+        <!-- Texto de bienvenida -->
+        <div class="col-12 d-flex align-items-center justify-content-center" style="margin-top:100px">
+            <div>
+                <h1>Bienvenido a E-Beyblade</h1>
+                <p>Tu plataforma para comprar, vender e intercambiar Beyblades.</p>
+            </div>
+        </div>
+          <!-- Logo centrado -->
+        <div class="container mt-4 text-center">
+            <img src="{% static 'images/logosinfondo.png' %}" 
+                alt="Logo Mediano" 
+                class="img-fluid"
+                style="margin-top:1px; width:250px; height:250px;">
+        </div>
+
+        <!-- Botones -->
+        <div class="col-12 d-flex align-items-center justify-content-center">
+
+            <button class="bottonEdit" style="margin:15px">
+                <a href="{% url 'User:register' %}">
+                    <i class="bi bi-person-plus-fill"></i>&nbsp;
+                    Registrarte
+                </a>
+            </button>
+
+            <button class="bottonEdit" style="margin:15px">
+                <a href="{% url 'User:register_store' %}">
+                    <i class="bi bi-shop"></i>&nbsp;
+                    Registrar Tienda
+                </a>
+            </button>
+
+            <button class="bottonEdit" style="margin:15px">
+                <a href="{% url 'User:login' %}">
+                    <i class="bi bi-box-arrow-in-right"></i>&nbsp;
+                    Iniciar sesión
+                </a>
+            </button>
+
+        </div>
+
+    </div>
+
+  
+
+</div>
+
+{% endblock %}

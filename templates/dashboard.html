@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+
+    body {
+        background-image: url("{% static 'images/dada.png' %}");
+        background-size: cover;
+        background-position: center 150px; /* ← mueve la imagen hacia abajo */
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+    }
+
+
+    .dashboard-wrapper {
+        padding-top: 120px;
+        padding-bottom: 50px;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Tarjeta lateral del perfil */
+    .perfil-sidebar {
+        width: 320px;
+        background: rgba(10, 10, 10, 0.92);
+        border-radius: 15px;
+        padding: 20px;
+        border: 3px solid #6c2bd9;
+        box-shadow: 0 0 20px rgba(108, 43, 217, 0.4);
+        height: auto;
+        color: white;
+    }
+
+    .perfil-avatar {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        border: 4px solid #6c2bd9;
+        margin: 0 auto;
+        display: block;
+    }
+
+    .perfil-name {
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+
+    /* Redes sociales */
+    .social-links {
+        margin-top: 15px;
+        text-align: center;
+    }
+
+    .social-btn {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: bold;
+        text-decoration: none;
+        color: white;
+        margin: 4px;
+        transition: 0.25s;
+        font-size: 14px;
+    }
+
+    .instagram-btn {
+        background: #E1306C;
+        box-shadow: 0 0 10px rgba(225,48,108,0.6);
+    }
+
+    .instagram-btn:hover {
+        background: #ff4f8a;
+        transform: scale(1.05);
+    }
+
+    .tiktok-btn {
+        background: #000000;
+        border: 2px solid #69C9D0;
+        box-shadow: 0 0 10px rgba(105,201,208,0.5);
+    }
+
+    .tiktok-btn:hover {
+        background: rgba(0,0,0,0.85);
+        transform: scale(1.05);
+    }
+
+    /* Perfil info */
+    .perfil-info {
+        margin-top: 20px;
+        font-size: 16px;
+    }
+
+    .perfil-info p {
+        margin-bottom: 8px;
+    }
+
+    .perfil-tag {
+        display: inline-block;
+        padding: 6px 12px;
+        background: rgba(108, 43, 217, 0.4);
+        border-radius: 10px;
+        color: #d5c4ff;
+        font-weight: bold;
+    }
+
+    /* Botón editar */
+    .btn-edit {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 12px;
+        background: #6c2bd9;
+        color: white;
+        font-weight: bold;
+        border-radius: 10px;
+        text-decoration: none;
+        margin-top: 20px;
+        transition: 0.3s;
+    }
+
+    .btn-edit:hover {
+        background: #8b5cf6;
+        transform: scale(1.03);
+    }
+
+    /* Panel principal */
+    .dashboard-main {
+        width: 900px;
+        margin-left: 40px;
+        background: rgba(0, 0, 0, 0.75);
+        border-radius: 15px;
+        border: 2px solid #4b1da8;
+        padding: 30px;
+        color: white;
+        min-height: 400px;
+        box-shadow: 0 0 15px rgba(108, 43, 217, 0.3);
+    }
+
+    .dashboard-title {
+        font-size: 26px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-sub {
+        font-size: 16px;
+        color: #c9a9ff;
+    }
+
+</style>
+
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR DEL PERFIL -->
+    <div class="perfil-sidebar">
+
+        <!-- Avatar -->
+        <img src="{% static 'images/avatar_default.png' %}" class="perfil-avatar">
+
+        <!-- Nombre -->
+        <div class="perfil-name">{{ user.username }}</div>
+
+        <!-- Redes sociales -->
+        <div class="social-links">
+
+            {% if perfil.instagram %}
+            <a href="https://instagram.com/{{ perfil.instagram }}" target="_blank"
+               class="social-btn instagram-btn">
+                📸 Instagram
+            </a>
+            {% endif %}
+
+            {% if perfil.tiktok %}
+            <a href="https://tiktok.com/@{{ perfil.tiktok }}" target="_blank"
+               class="social-btn tiktok-btn">
+                🎵 TikTok
+            </a>
+            {% endif %}
+
+        </div>
+
+        <!-- Información del perfil -->
+        <div class="perfil-info">
+
+            <p><strong>Correo:</strong> {{ user.email }}</p>
+
+            <p>
+                <strong>Localidad:</strong><br>
+                <span class="perfil-tag">
+                    {{ perfil.localidad|default:"No definida" }}
+                </span>
+            </p>
+
+            <p>
+                <strong>Tipo de Blader:</strong><br>
+                <span class="perfil-tag">
+                    {{ perfil.tipo_blader|default:"No definido" }}
+                </span>
+            </p>
+
+            <p>
+                <strong>Estilo principal:</strong><br>
+                <span class="perfil-tag">
+                    {{ perfil.estilo_beyblade|default:"No definido" }}
+                </span>
+            </p>
+
+            <p>
+                <strong>Beyblades favoritos:</strong><br>
+                {% if perfil.tipos_favoritos %}
+                    {% for tipo in perfil.tipos_favoritos %}
+                        <span class="perfil-tag">{{ tipo|title }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="perfil-tag">No elegido</span>
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Generaciones favoritas:</strong><br>
+                {% if perfil.generaciones_favoritas %}
+                    {% for gen in perfil.generaciones_favoritas %}
+                        <span class="perfil-tag">{{ gen|title }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="perfil-tag">No elegido</span>
+                {% endif %}
+            </p>
+
+        </div>
+
+
+    </div>
+
+    <!-- PANEL PRINCIPAL -->
+    <div class="dashboard-main">
+
+        <div class="dashboard-title">Panel del Blader</div>
+        <div class="dashboard-sub">Aquí aparecerán tus estadísticas, colección, rankings y más.</div>
+
+        <hr style="border-color:#6c2bd9;">
+        <!-- Dentro del sidebar-eb, en la sección de enlaces para usuario autenticado -->
+        {% if user.is_authenticated %}
+            ...
+            <a href="{% url 'Coleccion:list_colecciones' %}">
+                <i class="bi bi-collection"></i> Mis Colecciones
+            </a>
+            ...
+        {% endif %}
+
+
+        <p style="margin-top:20px; opacity:0.7;">
+            Próximamente podrás:
+        </p>
+
+        <ul style="opacity:0.8;">
+            <li>⚔️ Administrar tu colección de Beyblades</li>
+            <li>📊 Ver estadísticas de combate</li>
+            <li>🏆 Consultar tu ranking local/global</li>
+            <li>🔧 Registrar piezas personalizadas</li>
+            <li>🔄 Acceder al sistema de intercambio</li>
+        </ul>
+
+    </div>
+
+</div>
+
+{% endblock %}

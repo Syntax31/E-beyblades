@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    :root {
+        --accent: #6c2bd9;
+        --bg-dark-1: #120018;
+        --bg-dark-2: #1b002c;
+        --card-border: rgba(108,43,217,0.18);
+    }
+    .btn45 {
+        background-color: #6c2bd9;
+        color: white;
+        padding: 10px;
+        border: none;
+        border-radius: 0 0 12px 12px;
+        font-weight: 600;
+        width: 100%;
+        transition: background-color 0.3s ease;
+
+        
+    }
+    .btn45:hover {
+        background-color: #a171f3ff;
+    }
+    
+    
+  
+
+
+    /* Banner */
+    .store-banner {
+        margin-top: 80px;
+        width: 100%;
+        height: 240px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #1b002c;
+        border: 2px solid var(--accent);
+        box-shadow: 0 0 25px rgba(108,43,217,0.35);
+    }
+
+    .store-banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.85);
+    }
+
+    /* Header de la tienda */
+    .store-header {
+        padding: 25px;
+        margin-top: -50px;
+        border-radius: 16px;
+        background: rgba(0,0,0,0.65);
+        backdrop-filter: blur(8px);
+        border: 2px solid var(--accent);
+        color: white;
+        position: relative;
+        z-index: 10;
+    }
+
+    .store-title {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+
+    .verified-badge {
+        background: var(--accent);
+        padding: 4px 10px;
+        font-size: 0.85rem;
+        border-radius: 10px;
+        margin-left: 6px;
+    }
+
+    .followers-count {
+        font-size: 1rem;
+        margin-top: 5px;
+        color: #cbb6ff;
+    }
+
+    /* Botón seguir */
+    .follow-btn {
+        background: var(--accent);
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 10px;
+        transition: 0.25s;
+    }
+    .follow-btn:hover { filter: brightness(1.05); }
+
+    .unfollow-btn {
+        background: #ff4e4e;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 10px;
+        transition: 0.25s;
+    }
+    .unfollow-btn:hover { filter: brightness(1.1); }
+
+    /* Caja de contacto */
+    .contact-box {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 14px;
+        padding: 14px;
+    }
+
+    /* Filtros */
+    .filter-btn, .filter-btn2 {
+        padding: 6px 14px;
+        border-radius: 18px;
+        color: white;
+        border: 1px solid var(--accent);
+        background: rgba(20, 0, 40, 0.6);
+        margin-right: 6px;
+        margin-bottom: 6px;
+        transition: .2s;
+    }
+    .filter-btn.active, .filter-btn2.active,
+    .filter-btn:hover, .filter-btn2:hover {
+        background: var(--accent);
+    }
+    .filter-btn2 { font-size: 0.78rem; padding: 4px 10px; }
+
+    /* Producto */
+    .product-card {
+        background: linear-gradient(180deg,var(--bg-dark-1),var(--bg-dark-2));
+        border-radius: 12px;
+        border: 1px solid var(--card-border);
+        overflow: hidden;
+        transition: .2s;
+    }
+
+    .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 0 25px rgba(108,43,217,0.25);
+    }
+
+</style>
+
+
+<div class="container">
+
+    <!-- ============================ -->
+    <!-- ⭐ BANNER -->
+    <!-- ============================ -->
+    <div class="store-banner">
+        {% if tienda.banner %}
+            <img src="{{ tienda.banner.url }}">
+        {% else %}
+            <img src="{% static 'images/store_default_banner.jpg' %}">
+        {% endif %}
+    </div>
+
+    <!-- ============================ -->
+    <!-- 🏪 ENCABEZADO PRINCIPAL -->
+    <!-- ============================ -->
+    <section class="store-header">
+
+        <div class="row align-items-center">
+            <div class="col-md-8">
+
+                <h2 class="store-title">
+                    {{ tienda.nombre_tienda }}
+
+                    {% if tienda.verificada %}
+                        <span class="verified-badge">
+                            <i class="bi bi-patch-check-fill"></i> Verificada
+                        </span>
+                    {% endif %}
+                </h2>
+
+                <p class="followers-count">
+                    👥 {{ seguidores_total }} seguidores
+                    👁 {{ tienda.visitas.count|default:0 }} visitas
+                </p>
+
+                <p class="mt-2">{{ tienda.descripcion }}</p>
+
+            </div>
+
+            <div class="col-md-4 text-end">
+
+                <!-- SEGUIR / DEJAR DE SEGUIR -->
+                <form method="post" action="{% url 'Store:seguir_tienda' tienda.id %}">
+                    {% csrf_token %}
+
+                    {% if siguiendo %}
+                        <button class="unfollow-btn">
+                            <i class="bi bi-person-dash"></i> Dejar de seguir
+                        </button>
+                    {% else %}
+                        <button class="follow-btn">
+                            <i class="bi bi-person-plus"></i> Seguir tienda
+                        </button>
+                    {% endif %}
+
+                </form>
+
+                <div class="contact-box mt-3">
+                    {% if tienda.sitio_web %}
+                    <p><i class="bi bi-globe"></i> 
+                        <a href="{{ tienda.sitio_web }}" target="_blank" class="text-white">{{ tienda.sitio_web }}</a>
+                    </p>
+                    {% endif %}
+
+                    {% if tienda.direccion %}
+                    <p><i class="bi bi-geo-alt"></i> {{ tienda.direccion }}</p>
+                    {% endif %}
+
+                    {% if tienda.telefono %}
+                    <p><i class="bi bi-phone"></i> {{ tienda.telefono }}</p>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- ================================== -->
+    <!-- 🔎 BUSCADOR Y FILTROS -->
+    <!-- ================================== -->
+    <section class="mt-4">
+
+        <!-- Buscador -->
+        <form method="get" class="d-flex mb-3">
+            <input name="q" type="search" class="form-control me-2"
+                   style="background:rgba(255,255,255,0.05); color:white;"
+                   placeholder="Buscar productos...">
+            <button class="btn btn-light"><i class="bi bi-search"></i></button>
+        </form>
+
+        <!-- Categorías -->
+        <div class="mb-3">
+            <a href="?categoria=" class="filter-btn {% if not categoria_filtro %}active{% endif %}">
+                Todas
+            </a>
+
+            {% for value, label in categorias %}
+                <a href="?categoria={{ value }}"
+                   class="filter-btn {% if categoria_filtro == value %}active{% endif %}">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- Subcategorías -->
+        {% if subcategorias %}
+        <div class="mb-4">
+            <a href="?categoria={{ categoria_filtro }}&subcategoria=" 
+               class="filter-btn2 {% if not subcategoria_filtro %}active{% endif %}">
+                Todas
+            </a>
+
+            {% for value, label in subcategorias %}
+                <a href="?categoria={{ categoria_filtro }}&subcategoria={{ value }}"
+                   class="filter-btn2 {% if subcategoria_filtro == value %}active{% endif %}">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================================== -->
+    <!-- 🛒 LISTA DE PRODUCTOS -->
+    <!-- ================================== -->
+    <section class="mt-3">
+
+        <h3 class="text-white mb-3">Productos disponibles</h3>
+
+        <div class="row g-3">
+
+            {% for p in productos %}
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+
+                <article class="product-card">
+                    <div class="ratio ratio-4x3">
+                        {% if p.imagen %}
+                        <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}">
+                        {% else %}
+                        <img src="{% static 'images/no_product.png' %}">
+                        {% endif %}
+                    </div>
+
+                    <div class="p-3">
+                        <h5 class="text-white">{{ p.nombre }}</h5>
+                        <small class="text-muted">{{ p.get_subcategoria_display }}</small>
+                        <p class="text-light mt-2">{{ p.descripcion|truncatewords:15 }}</p>
+
+                        <div class="d-flex justify-content-between mt-2">
+                            <div class="price">${{ p.precio }}</div>
+                            <span class="stock-badge">Stock {{ p.stock }}</span>
+                        </div>
+                    </div>
+                    <form method="post" action="{% url 'ShoppingCart:add_to_cart' p.id %}">
+                        {% csrf_token %}
+                        <button class="btn45" >
+                            <i class="bi bi-cart-plus"></i> Añadir al carrito
+                        </button>
+                    </form>
+
+
+                </article>
+
+            </div>
+            {% empty %}
+                <p class="text-white">No hay productos disponibles.</p>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

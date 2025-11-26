@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container" style="margin-top:100px">
+
+    {% if messages %}
+        <div class="alert alert-success">
+            <ul>
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <h1>Administrar Grupos</h1>
+    <button class="bottonEdit" style="width:150px">
+        <a class="nav-link" href="{% url 'User:create_group' %}">
+            <i class="bi bi-plus"></i>
+            <span>Crear Grupo</span>
+        </a>
+    </button>
+
+    <h2>Tus Grupos Administrados</h2>
+    {% if grupos_administrados %}
+        <div class="table-responsive">
+            <table class="table table-dark">
+                <thead>
+                    <tr>
+                        <th>Nombre del Grupo</th>
+                        <th>Acciones</th>
+                        <th>Invitar usuarios</h2>
+                        <th>Eliminar miembros</h2>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grupo in grupos_administrados %}
+                        <tr>
+                            <td>{{ grupo.nombre }}</td>
+                            <td>
+                                <button class="bottonEdit">
+                                    <i class="bi bi-people"></i>
+                                    <a class="nav-link" href="{% url 'User:group_detail' grupo.id %}" >Ir al Grupo</a>
+                                </button>
+                            </td>
+                            <td>
+                                <button class="bottonEdit">
+                                    <a class="nav-link" href="{% url 'User:enviar_invitacion_grupo' grupo.id %}">
+                                        <i class="bi bi-person-plus-fill"></i>
+                                        <span>Invitar Miembro</span>
+                                    </a>
+                                </button>
+                                
+                            </td> 
+                            <td>
+                                <button class="bottonEdit">
+                                    <a class="nav-link" href="{% url 'User:group_members' grupo.id %}">
+                                        <i class="bi bi-person-plus-fill"></i>
+                                        <span>Eliminar miembro</span>
+                                    </a>
+                                </button>
+                                
+                            </td>       
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2">No administras ningún grupo.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No administras ningún grupo.</p>
+    {% endif %}
+
+    <h2>Tus Grupos </h2>
+    {% if grupos_pertenecientes %}
+        <table class="table table-dark">
+            <thead>
+                <tr>
+                    <th>Nombre del Grupo</th>
+                    <th>Acciones</th>
+                    <th>Salir</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                {% for grupo in grupos_pertenecientes %}
+                    <tr>
+                        <td>{{ grupo.nombre }}</td>
+                        <td>
+                            <a href="{% url 'User:group_detail' grupo.id %}" class="btn btn-primary">Ir al Grupo</a>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'User:abandonar_grupo' grupo.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Salir del Grupo</button>
+                            </form>
+                        </td>
+                        
+                        
+                        
+                        
+                    </tr>
+                    
+                {% empty %}
+                    <tr>
+                        <td colspan="2">No perteneces a ningún grupo.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No perteneces a ningún grupo.</p>
+    {% endif %}
+
+    <h2>Invitaciones Pendientes</h2>
+    {% if invitations %}
+        <ul>
+            {% for invitation in invitations %}
+                <li>
+                    Grupo: {{ invitation.group.nombre }}
+                    <br>
+                    Mensaje: {{ invitation.message }}
+                    <br>
+                    <form method="post" action="{% url 'User:aceptar_invitacion' invitation.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">Aceptar</button>
+                    </form>
+                    <form method="post" action="{% url 'User:rechazar_invitacion' invitation.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Rechazar</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No tienes invitaciones pendientes.</p>
+    {% endif %}
+</div>
+<script>
+    $(document).ready(function() {
+        // Activa el modal personalizado al hacer clic en el botón "Invitar Usuario"
+        $('.btn-invitar-usuario').click(function(e) {
+            e.preventDefault();
+            $('#customInviteModal').modal('show');
+        });
+    });
+</script>
+{% endblock %}
