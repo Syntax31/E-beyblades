@@ -329,22 +329,128 @@ def dashboard(request):
     return render(request, "dashboard.html", context)
 
 #dashboard tienda
+from Store.models import Product
+from ShoppingCart.models import Order, OrderItem
+from django.db.models import Sum
 @login_required
 def dashboard_tienda(request):
-    # Obtener el perfil de tienda asociado
     try:
         tienda = request.user.storeprofile
     except StoreProfile.DoesNotExist:
         messages.error(request, "Esta cuenta no tiene un perfil de tienda.")
         return redirect("User:dashboard")
 
-    # Más adelante: productos = Product.objects.filter(tienda=tienda)
-    productos = []  # Por ahora vacío hasta que implementes productos
+    # función interna para agregar separadores
+    def con_puntos(numero):
+        try:
+            numero = int(numero)
+            return f"{numero:,}".replace(",", ".")
+        except:
+            return numero
+
+    # Productos listados
+    productos = Product.objects.filter(tienda=tienda)
+
+    # Todas las órdenes
+    ordenes = Order.objects.filter(tienda=tienda)
+
+    total_ordenes = ordenes.count()
+
+    from django.utils import timezone
+    ahora = timezone.now()
+
+    ordenes_mes = ordenes.filter(
+        fecha_creacion__year=ahora.year,
+        fecha_creacion__month=ahora.month
+    ).count()
+
+    ventas_totales_raw = ordenes.filter(
+        estado__in=["paid", "processing", "shipped", "delivered", "completed"]
+    ).aggregate(total=Sum("total"))["total"] or 0
+
+    ventas_mes_raw = ordenes.filter(
+        estado__in=["paid", "processing", "shipped", "delivered", "completed"],
+        fecha_creacion__year=ahora.year,
+        fecha_creacion__month=ahora.month
+    ).aggregate(total=Sum("total"))["total"] or 0
+
+    # Finanzas
+    saldo_disponible_raw = tienda.saldo_pagado
+    saldo_bloqueado_raw = tienda.saldo_pendiente
+    saldo_total_raw = saldo_disponible_raw + saldo_bloqueado_raw
+
+    # convertir a formato con puntos
+    ventas_totales = con_puntos(ventas_totales_raw)
+    ventas_mes = con_puntos(ventas_mes_raw)
+    saldo_disponible = con_puntos(saldo_disponible_raw)
+    saldo_bloqueado = con_puntos(saldo_bloqueado_raw)
+    saldo_total = con_puntos(saldo_total_raw)
+
+    top_vendidos = (
+        OrderItem.objects
+        .filter(orden__tienda=tienda)
+        .values("producto__nombre")
+        .annotate(total_vendidos=Sum("cantidad"))
+        .order_by("-total_vendidos")[:3]
+    )
 
     return render(request, "dashboard_tienda.html", {
         "tienda": tienda,
         "productos": productos,
+        "total_ordenes": total_ordenes,
+        "ordenes_mes": ordenes_mes,
+
+        "ventas_totales": ventas_totales,
+        "ventas_mes": ventas_mes,
+
+        "saldo_disponible": saldo_disponible,
+        "saldo_bloqueado": saldo_bloqueado,
+        "saldo_total": saldo_total,
+
+        "top_vendidos": top_vendidos,
     })
+
+
+
+    
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, get_object_or_404
+from ShoppingCart.models import Order
+
+@login_required
+def mis_ordenes(request):
+    ordenes = Order.objects.filter(user=request.user).order_by("-fecha_creacion")
+
+    return render(request, "mis_ordenes.html", {"ordenes": ordenes})
+
+
+@login_required
+def detalle_orden_usuario(request, order_id):
+    orden = get_object_or_404(Order, id=order_id, user=request.user)
+
+    disputa = getattr(orden, "dispute", None)
+
+    ya_apelo = False
+    puede_apelar = False
+
+    if disputa:
+        # si el usuario ya apeló
+        ya_apelo = disputa.appeals.filter(usuario=request.user).exists()
+
+        # solo puede apelar SI:
+        # 1) existe disputa
+        # 2) el usuario no creó la disputa
+        # 3) el usuario aún no apeló
+        if disputa.creado_por != request.user and not ya_apelo:
+            puede_apelar = True
+
+    return render(request, "detalle_orden_usuario.html", {
+        "orden": orden,
+        "disputa": disputa,
+        "ya_apelo": ya_apelo,
+        "puede_apelar": puede_apelar,
+    })
+
 
 
 

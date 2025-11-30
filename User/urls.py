@@ -16,6 +16,8 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     # Perfil Tienda
     path("dashboard_tienda/", views.dashboard_tienda, name="dashboard_tienda"),
+    path("mis-ordenes/", views.mis_ordenes, name="mis_ordenes"),
+    path("mis-ordenes/<int:order_id>/", views.detalle_orden_usuario, name="detalle_orden_usuario"),
 
 
 

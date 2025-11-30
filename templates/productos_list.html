@@ -4,253 +4,381 @@
 {% block content %}
 
 <style>
-  :root{
-    --accent: #6c2bd9;
-    --bg-dark-1: #120018;
-    --bg-dark-2: #1b002c;
-    --card-border: rgba(108,43,217,0.18);
+  :root {
+    --primary: #8b5cf6; /* Violeta más vibrante */
+    --primary-glow: rgba(139, 92, 246, 0.5);
+    --dark-base: #0f0c29;
+    --dark-mid: #302b63;
+    --dark-light: #24243e;
+    --text-main: #ffffff;
+    --text-muted: #a7a7c9;
+    --danger: #ff4757;
+    --success: #2ed573;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
   }
 
-  .products-container{
-    padding-top: 60px;
-    padding-bottom: 60px;
+  body {
+    background: linear-gradient(135deg, var(--dark-base), var(--dark-light));
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif; /* Asegúrate de tener una fuente limpia */
   }
 
-  /* Cabecera */
-  .page-header h1{
-    font-size: 1.6rem;
-    margin: 0;
-    color: #ffffff;
-  }
-  .page-header p {
-    margin: 0;
-    color: #bfb6d9;
-    font-size: .9rem;
+  .products-container {
+    padding-top: 50px;
+    padding-bottom: 80px;
   }
 
-  /* Buscador y botones */
-  .search-input .form-control{
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.06);
-    color: #fff;
-    border-radius: 8px;
+  /* --- Header --- */
+  .page-header h1 {
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(to right, #fff, #b197fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
-  .btn-create{
-    background: var(--accent);
-    color: #fff;
-    border-radius: 12px;
+  
+  /* --- Buscador y Botones Principales --- */
+  .search-input .form-control {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--glass-border);
+    color: white;
+    border-radius: 50px;
+    padding-left: 20px;
+    transition: all 0.3s ease;
+  }
+  .search-input .form-control:focus {
+    box-shadow: 0 0 15px var(--primary-glow);
+    border-color: var(--primary);
+  }
+  
+  .btn-create {
+    background: linear-gradient(45deg, var(--primary), #6c2bd9);
+    color: white;
     border: none;
+    border-radius: 50px;
+    padding: 10px 25px;
+    font-weight: 600;
+    box-shadow: 0 4px 15px var(--primary-glow);
+    transition: transform 0.2s;
   }
-  .btn-create:hover{ filter: brightness(.95); }
+  .btn-create:hover {
+    transform: scale(1.05);
+    color: white;
+  }
 
-  /* Tarjetas de producto */
-  .product-card{
-    background: linear-gradient(180deg,var(--bg-dark-1),var(--bg-dark-2));
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
+  /* --- Filtros (Estilo Chips) --- */
+  .filter-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .filter-btn, .filter-btn2 {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+  }
+
+  .filter-btn:hover, .filter-btn2:hover,
+  .filter-btn.active, .filter-btn2.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 0 12px var(--primary-glow);
+    transform: translateY(-2px);
+  }
+  .filter-btn2 {
+    font-size: 0.8rem;
+    padding: 6px 16px;
+    border-style: dashed; /* Diferenciar subcategorías */
+  }
+
+  /* --- Tarjetas de Producto (Glassmorphism) --- */
+  .product-card {
+    background: rgba(30, 30, 45, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
     overflow: hidden;
-    transition: transform .18s ease, box-shadow .18s ease;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    height: 100%;
+    position: relative;
+  }
+
+  .product-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--primary);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+  }
+
+  .img-wrapper {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .product-card img {
+    transition: transform 0.5s ease;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-card:hover img {
+    transform: scale(1.1);
+  }
+
+  /* Overlay de precio sobre la imagen */
+  .price-tag {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffd166;
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+
+  .card-body {
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    height: 100%;
-  }
-  .product-card:hover{
-    transform: translateY(-6px);
-    box-shadow: 0 18px 40px rgba(108,43,217,0.12);
   }
 
-  .product-card .ratio img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    transition: transform .5s ease;
-  }
-  .product-card:hover .ratio img{
-    transform: scale(1.06);
-  }
-
-  .product-card h5{
-    color: #fff;
-    font-size: 1.05rem;
-  }
-  .product-card small{
-    color: #bfb6d9;
-  }
-  .product-card .card-text{
-    color: #d7cfe8;
-  }
-
-  .price{
-    color: #ffd166;
+  .product-title {
+    color: white;
     font-weight: 700;
-    font-size: 1.05rem;
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .stock-badge{
-    background: #fff;
-    color: #1b002c;
+  .product-sub {
+    color: var(--primary);
+    font-size: 0.8rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .product-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    flex-grow: 1;
+  }
+
+  /* Botones de acción circulares */
+  .actions-row {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stock-indicator {
+    font-size: 0.8rem;
+    color: white;
+    background: var(--glass-border);
+    padding: 4px 10px;
     border-radius: 8px;
-    padding: 2px 8px;
-    font-size: .85rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stock-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--success);
+    box-shadow: 0 0 5px var(--success);
+  }
+  .stock-low .stock-dot { background-color: var(--danger); box-shadow: 0 0 5px var(--danger); }
+
+  .action-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    transition: 0.2s;
+    color: white;
+    margin-left: 5px;
+    text-decoration: none;
   }
 
-  /* Filtros */
-  .filter-btn {
-      border: 1px solid #6c2bd9;
-      background: rgba(20, 0, 40, 0.6);
-      color: white;
-      padding: 6px 15px;
-      font-size: 0.95rem;
-      border-radius: 20px;
-      transition: 0.2s;
-      margin-right: 8px;
-      margin-bottom: 8px;
+  .btn-edit { background: rgba(255, 255, 255, 0.1); }
+  .btn-edit:hover { background: var(--primary); color: white; }
+
+  .btn-delete { background: rgba(255, 71, 87, 0.1); color: var(--danger); }
+  .btn-delete:hover { background: var(--danger); color: white; }
+  
+  .btn-view { background: rgba(255, 255, 255, 0.1); }
+  .btn-view:hover { background: white; color: black; }
+
+
+  /* --- Modales --- */
+  .custom-modal .modal-content {
+    background: #1a1a2e; /* Fondo sólido oscuro para legibilidad */
+    border: 1px solid var(--primary);
+    box-shadow: 0 0 50px rgba(108, 43, 217, 0.2);
+    color: white;
+    border-radius: 20px;
   }
-  .filter-btn:hover { background: #6c2bd9; }
-  .filter-btn.active { background: #6c2bd9; font-weight: bold; }
+  .modal-header { border-bottom: 1px solid var(--glass-border); }
+  .modal-footer { border-top: 1px solid var(--glass-border); }
+  .btn-close { filter: invert(1); opacity: 0.7; }
 
-  .filter-btn2 {
-      border: 1px solid #6c2bd9;
-      background: rgba(20, 0, 40, 0.5);
-      color: white;
-      padding: 0px 10px;
-      font-size: 0.78rem;
-      border-radius: 14px;
-      transition: 0.2s;
-      margin-right: 5px;
-      margin-bottom: 5px;
+  /* Inputs del Modal */
+  .custom-modal label {
+    color: #bfa3ff;
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+    font-weight: 500;
   }
-  .filter-btn2:hover { background: #6c2bd9; }
-  .filter-btn2.active { background: #6c2bd9; font-weight: bold; }
-
-  /* Modal Crear Producto */
-  .modal-content.custom-modal{
-    background: linear-gradient(180deg,#120018,#1b002c);
-    border: 1px solid var(--card-border);
-    color: #fff;
-    border-radius: 12px;
-  }
-
-  .modal-header .btn-close{ filter: invert(1); }
-
-  /* Estilos reales de inputs / selects */
-  .custom-modal .form-control,
+  
+  .custom-modal .form-control, 
   .custom-modal .form-select,
   .custom-modal textarea {
-      background: rgba(255,255,255,0.05) !important;
-      border: 1px solid rgba(255,255,255,0.15) !important;
-      color: #fff !important;
-      border-radius: 8px;
-      padding: .5rem .75rem;
+    background: #131325 !important;
+    border: 1px solid #3c3c5d !important;
+    color: #fff !important;
+    border-radius: 10px;
+    padding: 10px 15px;
+  }
+  
+  .custom-modal .form-control:focus, 
+  .custom-modal .form-select:focus,
+  .custom-modal textarea:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
   }
 
-  ::placeholder { color: #cfc6e8 !important; }
-
-  .custom-modal select option {
-      background: #1b002c !important;
-      color: #fff !important;
+  .btn-save {
+    background: var(--primary);
+    color: white;
+    border-radius: 8px;
+    padding: 8px 25px;
+    font-weight: 600;
+    border: none;
   }
-
-  .custom-modal label{
-      color: #ffffff !important;
-      font-weight: 600;
-      font-size: .9rem;
-  }
+  .btn-save:hover { background: #7c3aed; }
 
 </style>
 
 <div class="container products-container">
 
-  <!-- Encabezado -->
-  <div class="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 mb-4 page-header">
-    <div>
-      <h1 class="mb-1">Administrar Productos</h1>
-      <p class="small">Gestiona tu catálogo de artículos Beyblade</p>
+  <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-4 mb-5 page-header">
+    <div class="text-center text-md-start">
+      <h1 class="mb-2">Administrar Catálogo</h1>
+      <p class="white">Gestiona inventario, precios y productos de tu tienda Beyblade</p>
     </div>
 
-    <div class="d-flex gap-2 align-items-center">
-      <form class="d-flex search-input" method="get" action="">
-        <input name="q" class="form-control form-control-sm me-2" type="search" placeholder="Buscar producto...">
-        <button class="btn btn-outline-light btn-sm" type="submit">
+    <div class="d-flex gap-3 align-items-center w-100 w-md-auto justify-content-center">
+      <form class="d-flex search-input position-relative" method="get" action="">
+        <input name="q" class="form-control" type="search" placeholder="Buscar..." aria-label="Search">
+        <button class="btn position-absolute end-0 top-0 h-100 text-white pe-3" type="submit">
           <i class="bi bi-search"></i>
         </button>
       </form>
 
-      <button class="btn btn-create btn-lg" data-bs-toggle="modal" data-bs-target="#modalCrearProducto">
-        <i class="bi bi-plus-circle me-1"></i> Crear Producto
+      <button class="btn btn-create d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalCrearProducto">
+        <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Nuevo</span>
       </button>
     </div>
   </div>
 
-  <!-- FILTROS -->
-  <h5 class="text-white mb-2">Filtrar productos por categoría:</h5>
+  <div class="white" style="font-size: 1.75rem; letter-spacing: 1px;">Categorías</div>
+  <div class="filter-scroll mb-3">
+    <a href="?categoria=" class="filter-btn {% if not categoria_filtro %}active{% endif %}">
+        Todas
+    </a>
 
-  <!-- Botón: TODOS -->
-  <a href="?categoria=" class="filter-btn {% if not categoria_filtro %}active{% endif %}">
-      Todos
-  </a>
+    {% for value, label in categorias %}
+        <a href="?categoria={{ value }}" class="filter-btn {% if categoria_filtro == value %}active{% endif %}">
+            {{ label }}
+        </a>
+    {% endfor %}
+  </div>
 
-  {% for value, label in categorias %}
-      <a href="?categoria={{ value }}" class="filter-btn {% if categoria_filtro == value %}active{% endif %}">
-          {{ label }}
-      </a>
-  {% endfor %}
-
-  <!-- SUBCATEGORÍAS -->
   {% if subcategorias %}
-  <div class="mt-4 mb-3">
-      <h5 class="text-white mb-2">Subcategorías:</h5>
+  <div class="mt-3 mb-5">
+      <div class="white" style="font-size: 1.2rem; letter-spacing: 1px;">Filtrar por tipo</div>
+      <div class="filter-scroll">
+        <a href="?categoria={{ categoria_filtro }}&subcategoria=" class="filter-btn2 {% if not subcategoria_filtro %}active{% endif %}">
+            Todas
+        </a>
 
-      <a href="?categoria={{ categoria_filtro }}&subcategoria=" class="filter-btn2 {% if not subcategoria_filtro %}active{% endif %}">
-          Todas
-      </a>
-
-      {% for value, label in subcategorias %}
-          <a href="?categoria={{ categoria_filtro }}&subcategoria={{ value }}" class="filter-btn2 {% if subcategoria_filtro == value %}active{% endif %}">
-              {{ label }}
-          </a>
-      {% endfor %}
+        {% for value, label in subcategorias %}
+            <a href="?categoria={{ categoria_filtro }}&subcategoria={{ value }}" class="filter-btn2 {% if subcategoria_filtro == value %}active{% endif %}">
+                {{ label }}
+            </a>
+        {% endfor %}
+      </div>
   </div>
   {% endif %}
 
-  <!-- LISTA DE PRODUCTOS -->
   {% for categoria, productos in productos_por_categoria.items %}
-  <section class="mb-5">
-    <h3 class="h5 text-white">{{ categoria }}</h3>
-    <div class="row g-3">
+  <section class="mb-5 animate__animated animate__fadeIn">
+    <h3 class="h4 text-white mb-4 border-start border-4 border-primary ps-3">{{ categoria }}</h3>
+    <div class="row g-4">
 
       {% for p in productos %}
       <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <article class="card product-card h-100 text-white">
-
-          <div class="ratio ratio-4x3 overflow-hidden">
+        <article class="product-card">
+          
+          <div class="ratio ratio-4x3 img-wrapper">
+            <span class="price-tag">${{ p.precio|floatformat:0 }}</span>
             {% if p.imagen %}
-              <img src="{{ p.imagen.url }}" class="card-img-top">
+              <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}">
             {% else %}
-              <img src="{% static 'images/no_product.png' %}" class="card-img-top">
+              <img src="{% static 'images/no_product.png' %}" alt="Sin imagen">
             {% endif %}
           </div>
 
-          <div class="card-body d-flex flex-column">
-            <h5>{{ p.nombre }}</h5>
-            <small>{{ p.get_subcategoria_display }}</small>
-            <p class="card-text">{{ p.descripcion|truncatewords:15 }}</p>
+          <div class="card-body">
+            <h5 class="product-title" title="{{ p.nombre }}">{{ p.nombre }}</h5>
+            <div class="product-sub">{{ p.get_subcategoria_display }}</div>
+            <p class="product-desc">{{ p.descripcion|truncatewords:10 }}</p>
 
-            <div class="mt-auto d-flex justify-content-between">
-              <div>
-                <div class="price">${{ p.precio|floatformat:0 }}</div>
-                <div class="mt-1"><span class="stock-badge">Stock: {{ p.stock }}</span></div>
+            <div class="actions-row">
+              <div class="stock-indicator {% if p.stock < 5 %}stock-low{% endif %}">
+                <span class="stock-dot"></span> {{ p.stock }} u.
               </div>
 
-              <div class="btn-group">
-                <a href="#" class="btn btn-sm btn-outline-light"><i class="bi bi-pencil"></i></a>
-                <a href="#" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
-                <a href="#" class="btn btn-sm btn-light text-dark"><i class="bi bi-eye"></i></a>
+              <div class="d-flex">
+                <a href="#" class="action-btn btn-view" title="Ver detalles"><i class="bi bi-eye"></i></a>
+                
+                <a href="#" 
+                   class="action-btn btn-edit"
+                   title="Editar"
+                   data-bs-toggle="modal"
+                   data-bs-target="#editarProductoModal"
+                   data-url="{% url 'Store:editar_producto' p.id %}">
+                  <i class="bi bi-pencil-fill"></i>
+                </a>
+
+                <a href="#" class="action-btn btn-delete" title="Eliminar"><i class="bi bi-trash-fill"></i></a>
               </div>
             </div>
           </div>
+
         </article>
       </div>
       {% endfor %}
@@ -261,16 +389,24 @@
 
 </div>
 
-<!-- ===================== -->
-<!-- MODAL CREAR PRODUCTO -->
-<!-- ===================== -->
+<div class="modal fade custom-modal" id="editarProductoModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" id="editarProductoContent">
+            <div class="p-5 text-center">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted">Cargando datos...</p>
+            </div>
+        </div>
+    </div>
+</div>
 
-<div class="modal fade" id="modalCrearProducto" tabindex="-1">
+
+<div class="modal fade custom-modal" id="modalCrearProducto" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content custom-modal">
+    <div class="modal-content">
 
-      <div class="modal-header border-0">
-        <h5 class="modal-title">Registrar Producto</h5>
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-box-seam me-2"></i> Registrar Nuevo Producto</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
@@ -284,9 +420,14 @@
               {{ form.nombre }}
             </div>
 
-            <div class="col-md-6">
-              <label class="form-label">Precio</label>
+            <div class="col-md-3">
+              <label class="form-label">Precio ($)</label>
               {{ form.precio }}
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Stock</label>
+              {{ form.stock }}
             </div>
 
             <div class="col-md-6">
@@ -299,12 +440,7 @@
               {{ form.subcategoria }}
             </div>
 
-            <div class="col-md-6">
-              <label class="form-label">Stock</label>
-              {{ form.stock }}
-            </div>
-
-            <div class="col-md-6">
+            <div class="col-12">
               <label class="form-label">Imagen del producto</label>
               {{ form.imagen }}
             </div>
@@ -317,14 +453,37 @@
           </div>
         </div>
 
-        <div class="modal-footer border-0">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-save">Guardar</button>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-save"><i class="bi bi-check-lg"></i> Guardar Producto</button>
         </div>
       </form>
 
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("editarProductoModal");
+
+    modal.addEventListener("show.bs.modal", e => {
+        const button = e.relatedTarget;
+        const url = button.getAttribute("data-url");
+        
+        // Resetear contenido mientras carga
+        document.getElementById("editarProductoContent").innerHTML = `
+            <div class="p-5 text-center">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>`;
+
+        fetch(url)
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById("editarProductoContent").innerHTML = html;
+            });
+    });
+});
+</script>
 
 {% endblock %}

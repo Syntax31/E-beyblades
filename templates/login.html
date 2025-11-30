@@ -2,28 +2,98 @@
 {% load static %}
 {% block content %}
 
-    
-<div class="container">
-    <div class="row justify-content-center" style="height: 100vh;">
-        <div class="col-12 d-flex align-items-center justify-content-center">
-            <div class="Recuadro" style="height: auto">
-                <h2 class="text-center bg-purple text-white py-2 rounded">Iniciar Sesión</h2>
-                <form method="post" style="background-color:transparent" >
-                    {% csrf_token %}
-                    <p>{{ form.as_p }}</p>
-                    
-                    <button type="submit" style="color:white">Iniciar Sesión</button>
-                </form>
-                <h5 class="h5-labels" style="padding:5px">No tienes cuenta?<a href="{% url 'User:register' %}">Regístrate</a>
-                    {% comment %} cambiar url de usuario por recuperar {% endcomment %}
-                {% comment %} Perdiste tu contraseña? <a href="{% url 'User:password_reset' %}">Recuperar contraseña</a> {% endcomment %}
+<style>
+    body {
+        background: linear-gradient(135deg, #0d0d0d, #1f1f1f);
+        font-family: 'Inter', sans-serif;
+    }
 
-            </div>
+    .login-card {
+        background: #141414;
+        color: #fff;
+        padding: 35px;
+        border-radius: 16px;
+        box-shadow: 0 0 25px rgba(0,0,0,0.6);
+        width: 100%;
+        max-width: 420px;
+        text-align: center;
+    }
+
+    .login-card h2 {
+        background: #6c2bd9;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+    }
+
+    .login-card img {
+        width: 120px;
+        height: auto;
+        margin-bottom: 15px;
+    }
+
+    .login-card form p {
+        text-align: left;
+        color: #ddd;
+    }
+
+    .btn-login {
+        background: #6c2bd9;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        transition: 0.25s;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .btn-login:hover {
+        background: #8b5cf6;
+        transform: translateY(-2px);
+        box-shadow: 0 0 12px rgba(139,92,246,0.5);
+    }
+
+    .login-links {
+        margin-top: 15px;
+        font-size: 0.9rem;
+    }
+
+    .login-links a {
+        color: #6c2bd9;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .login-links a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+    <div class="login-card">
+        <!-- Logo -->
+        <img src="{% static 'images/LOGOE-BEYBLADE.png' %}" alt="Logo">
+
+        <!-- Título -->
+        <h2>Iniciar Sesión</h2>
+
+        <!-- Formulario -->
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-login">Iniciar Sesión</button>
+        </form>
+
+        <!-- Links -->
+        <div class="login-links">
+            <p>¿No tienes cuenta? <a href="{% url 'User:register' %}">Regístrate</a></p>
+            {# <p>¿Olvidaste tu contraseña? <a href="{% url 'User:password_reset' %}">Recuperar</a></p> #}
         </div>
     </div>
-    <div class="container mt-4 text-center" >
-        <img  src="{% static 'images/logo.png ' %}" alt="Logo Mediano" class="img-fluid" style="margin-top:-350px;width:250px;height:250px">
-    </div>
-    
 </div>
+
 {% endblock %}
+

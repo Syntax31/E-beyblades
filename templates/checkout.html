@@ -147,7 +147,7 @@
                     <div class="mb-3">
                         <label class="form-label text-light">Dirección completa</label>
                         <input type="text" name="direccion_envio" class="form-control"
-                               placeholder="Ej: Calle 123, depto 4B" maxlength="200">
+                               placeholder="Ej: Calle 123, depto 4B" maxlength="200" >
                     </div>
 
                     <div class="mb-3">
@@ -230,6 +230,7 @@
 
 
 <script>
+    // 1. Elementos del DOM
     const boxRetiro = document.getElementById("box-retiro");
     const boxDelivery = document.getElementById("box-delivery");
     const deliveryFields = document.getElementById("delivery-fields");
@@ -237,21 +238,57 @@
     const radioRetiro = boxRetiro ? boxRetiro.querySelector("input") : null;
     const radioDelivery = boxDelivery ? boxDelivery.querySelector("input") : null;
 
+    // 2. Inputs que vamos a validar dinámicamente
+    const inputNombre = document.querySelector('input[name="nombre_receptor"]');
+    const inputDireccion = document.querySelector('input[name="direccion_envio"]');
+    const inputLocalidad = document.querySelector('input[name="localidad"]');
+
+    // Función para activar/desactivar required
+    function toggleDeliveryRequired(isRequired) {
+        if (inputNombre) inputNombre.required = isRequired;
+        if (inputDireccion) inputDireccion.required = isRequired;
+        if (inputLocalidad) inputLocalidad.required = isRequired;
+    }
+
+    // 3. Evento: Selecciona Retiro
     if (radioRetiro) {
         radioRetiro.addEventListener("change", () => {
+            // Estilos visuales
             boxRetiro.classList.add("method-selected");
             if (boxDelivery) boxDelivery.classList.remove("method-selected");
+            
+            // Ocultar campos
             deliveryFields.style.display = "none";
+            
+            // DESACTIVAR required (Ya no pide dirección)
+            toggleDeliveryRequired(false);
         });
     }
 
+    // 4. Evento: Selecciona Delivery
     if (radioDelivery) {
         radioDelivery.addEventListener("change", () => {
+            // Estilos visuales
             boxDelivery.classList.add("method-selected");
             if (boxRetiro) boxRetiro.classList.remove("method-selected");
+            
+            // Mostrar campos
             deliveryFields.style.display = "block";
+            
+            // ACTIVAR required (Ahora sí pide dirección)
+            toggleDeliveryRequired(true);
         });
     }
-</script>
 
+    // 5. Estado inicial (por si el usuario recarga la página y el navegador recuerda la selección)
+    if (radioDelivery && radioDelivery.checked) {
+        deliveryFields.style.display = "block";
+        toggleDeliveryRequired(true);
+        boxDelivery.classList.add("method-selected");
+    } else if (radioRetiro && radioRetiro.checked) {
+        deliveryFields.style.display = "none";
+        toggleDeliveryRequired(false);
+        boxRetiro.classList.add("method-selected");
+    }
+</script>
 {% endblock %}

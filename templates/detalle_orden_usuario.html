@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --primary-glow: rgba(139, 92, 246, 0.5);
+        --success: #10b981;
+        --dark-bg: #0f0c29;
+        --card-bg: rgba(30, 30, 45, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --text-muted: #a0a0b9;
+    }
+
+    .order-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding-bottom: 80px;
+        padding-top: 40px;
+    }
+
+    /* --- TIMELINE PRO --- */
+    .timeline-wrapper {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .timeline {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    /* Línea base */
+    .timeline::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: rgba(255,255,255,0.1);
+        z-index: 0;
+        border-radius: 4px;
+    }
+
+    .timeline-step {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .step-icon-box {
+        width: 54px;
+        height: 54px;
+        background: #1f1f35;
+        border: 2px solid rgba(255,255,255,0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        margin-bottom: 12px;
+    }
+
+    .step-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+        transition: 0.3s;
+    }
+
+    /* Estados Completados */
+    .timeline-step.completed .step-icon-box {
+        background: var(--success);
+        border-color: var(--success);
+        color: white;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        transform: scale(1.1);
+    }
+
+    .timeline-step.completed .step-label {
+        color: white;
+    }
+
+    /* Línea de progreso (hack visual usando ::after en cada step para conectar) */
+    .timeline-step::after {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: -50%;
+        width: 100%;
+        height: 4px;
+        background: var(--success);
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.4s;
+    }
+    .timeline-step:first-child::after { display: none; }
+    .timeline-step.completed::after { opacity: 1; }
+
+
+    /* --- INFO CARDS (Grid) --- */
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    @media(min-width: 768px) {
+        .info-grid { grid-template-columns: 1.5fr 1fr; }
+    }
+
+    .glass-card {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 25px;
+    }
+
+    .card-title {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .info-row {
+        display: flex;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+    }
+    .info-label { color: var(--text-muted); width: 120px; flex-shrink: 0; }
+    .info-value { color: white; }
+
+    /* --- PRODUCT LIST (No Table) --- */
+    .product-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    .product-item:last-child { border-bottom: none; }
+
+    .prod-img {
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: rgba(255,255,255,0.05);
+        margin-right: 15px;
+    }
+
+    .prod-details { flex-grow: 1; }
+    .prod-name { color: white; font-weight: 600; margin-bottom: 4px; display: block;}
+    .prod-meta { font-size: 0.85rem; color: var(--text-muted); }
+
+    .prod-price { text-align: right; color: white; font-weight: 700; }
+    .prod-total-label { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: normal; }
+
+    /* --- SUMMARY BOX --- */
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        color: var(--text-muted);
+    }
+    .summary-row.total {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid var(--glass-border);
+        color: var(--success);
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    /* --- BUTTONS --- */
+    .btn-action {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: .2s;
+        text-decoration: none;
+        margin-bottom: 10px;
+    }
+
+    .btn-pdf { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .btn-pdf:hover { background: #3b82f6; color: white; }
+
+    .btn-problem { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .btn-problem:hover { background: #ef4444; color: white; }
+    
+    .btn-appeal { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .btn-appeal:hover { background: #f59e0b; color: white; }
+
+    .btn-back { color: var(--text-muted); }
+    .btn-back:hover { color: white; }
+
+</style>
+
+<div class="container order-container">
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="text-white fw-bold mb-1">Orden #{{ orden.id }}</h2>
+            <p class="text-muted m-0">
+                <i class="bi bi-calendar3 me-1"></i> Realizada el {{ orden.created_at|date:"d/m/Y" }}
+            </p>
+        </div>
+        <div>
+            <span class="badge rounded-pill bg-light text-dark px-3 py-2">
+                {{ orden.estado|upper }}
+            </span>
+        </div>
+    </div>
+
+    <div class="timeline-wrapper">
+        
+        {% if orden.metodo_entrega == "delivery" %}
+        <div class="timeline">
+            
+            <div class="timeline-step {% if orden.estado in 'paid processing shipped delivered received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-credit-card"></i></div>
+                <p class="step-label">Pagada</p>
+            </div>
+
+            <div class="timeline-step {% if orden.estado in 'processing shipped delivered received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-box-seam"></i></div>
+                <p class="step-label">Preparando</p>
+            </div>
+
+            <div class="timeline-step {% if orden.estado in 'shipped delivered received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-truck"></i></div>
+                <p class="step-label">Enviada</p>
+            </div>
+
+            <div class="timeline-step {% if orden.estado in 'delivered received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-geo-alt"></i></div>
+                <p class="step-label">Entregada</p>
+            </div>
+
+            <div class="timeline-step {% if orden.estado == 'received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-check-lg"></i></div>
+                <p class="step-label">Recibida</p>
+            </div>
+
+        </div>
+        {% endif %}
+
+        {% if orden.metodo_entrega == "retiro" %}
+        <div class="timeline">
+
+            <div class="timeline-step {% if orden.estado in 'paid processing ready_pickup received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-credit-card"></i></div>
+                <p class="step-label">Pagada</p>
+            </div>
+
+            <div class="timeline-step {% if orden.estado in 'processing ready_pickup received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-box-seam"></i></div>
+                <p class="step-label">Preparando</p>
+            </div>
+
+            <div class="timeline-step {% if orden.estado in 'ready_pickup received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-shop"></i></div>
+                <p class="step-label">Lista retiro</p>
+            </div>
+
+            <div class="timeline-step {% if orden.estado == 'received' %}completed{% endif %}">
+                <div class="step-icon-box"><i class="bi bi-bag-check"></i></div>
+                <p class="step-label">Entregado</p>
+            </div>
+
+        </div>
+        {% endif %}
+    </div>
+
+
+    <div class="info-grid">
+        
+        <div class="glass-card">
+            
+            <h4 class="card-title"><i class="bi bi-info-circle text-primary"></i> Información de entrega</h4>
+            
+            <div class="info-row">
+                <span class="info-label">Tienda:</span>
+                <span class="info-value">{{ orden.tienda.nombre_tienda }}</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Método:</span>
+                <span class="info-value text-capitalize">
+                    {% if orden.metodo_entrega == "delivery" %}
+                        <i class="bi bi-truck"></i> Envío a domicilio
+                    {% else %}
+                        <i class="bi bi-shop"></i> Retiro en tienda
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if orden.metodo_entrega == "delivery" %}
+            <div class="info-row">
+                <span class="info-label">Dirección:</span>
+                <span class="info-value">{{ orden.direccion_envio }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Ref:</span>
+                <span class="info-value">{{ orden.referencias_envio|default:"-" }}</span>
+            </div>
+            {% endif %}
+
+            <hr style="border-color: var(--glass-border); margin: 25px 0;">
+            
+            <h4 class="card-title"><i class="bi bi-bag text-primary"></i> Productos</h4>
+            
+            <div class="products-list">
+                {% for item in orden.items.all %}
+                <div class="product-item">
+                    {% if item.producto.imagen %}
+                        <img src="{{ item.producto.imagen.url }}" class="prod-img" alt="{{ item.producto.nombre }}">
+                    {% else %}
+                        <div class="prod-img d-flex align-items-center justify-content-center text-muted">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="prod-details">
+                        <span class="prod-name">{{ item.producto.nombre }}</span>
+                        <div class="prod-meta">
+                            {{ item.cantidad }} x ${{ item.precio_unitario|floatformat:0 }}
+                        </div>
+                    </div>
+
+                    <div class="prod-price">
+                        <span class="prod-total-label">Subtotal</span>
+                        ${{ item.subtotal|floatformat:0 }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="d-flex flex-column gap-3">
+            
+            <div class="glass-card">
+                <h4 class="card-title"><i class="bi bi-receipt text-primary"></i> Resumen</h4>
+                
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>${{ orden.subtotal|floatformat:0 }}</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Costo de envío</span>
+                    <span>${{ orden.costo_envio|floatformat:0 }}</span>
+                </div>
+
+                <div class="summary-row total">
+                    <span>TOTAL</span>
+                    <span>${{ orden.total|floatformat:0 }}</span>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h4 class="card-title">Acciones</h4>
+
+                <a href="{% url 'ShoppingCart:descargar_comprobante' orden.id %}" class="btn-action btn-pdf">
+                    <i class="bi bi-file-earmark-pdf"></i> Descargar Comprobante
+                </a>
+
+                {% if not orden.reclamo_abierto and orden.estado in "shipped delivered" %}
+                    <a href="{% url 'ShoppingCart:abrir_reclamo' orden.id %}" class="btn-action btn-problem">
+                        <i class="bi bi-exclamation-triangle"></i> Reportar un problema
+                    </a>
+                {% endif %}
+
+                {% if puede_apelar %}
+                    <a href="{% url 'ShoppingCart:crear_apelacion' disputa.id %}" class="btn-action btn-appeal">
+                        <i class="bi bi-megaphone"></i> Apelar decisión
+                    </a>
+                {% endif %}
+
+                <a href="{% url 'User:mis_ordenes' %}" class="btn-action btn-back mt-2">
+                    <i class="bi bi-arrow-left"></i> Volver a mis órdenes
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

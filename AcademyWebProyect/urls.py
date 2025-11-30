@@ -27,6 +27,7 @@ urlpatterns = [
     path("Coleccion/", include("Coleccion.urls", namespace="Coleccion")),
     path("store/", include("Store.urls", namespace="Store")), 
     path("ShoppingCart/", include("ShoppingCart.urls", namespace="ShoppingCart")), 
+    path("admin-marketplace/", include("MarketplaceAdmin.urls")),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

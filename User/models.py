@@ -95,19 +95,21 @@ class StoreProfile(BaseProfile):
     telefono = models.CharField(max_length=25, blank=True)
     sitio_web = models.URLField(blank=True)
 
-    # NUEVOS ATRIBUTOS
+    # Atributos del marketplace
     ofrece_delivery = models.BooleanField(default=True)
     ofrece_retiro_en_tienda = models.BooleanField(default=True)
     costo_envio_base = models.DecimalField(max_digits=10, decimal_places=2, default=3000)
-    
-    # MercadoPago
-    mp_access_token = models.CharField(max_length=300, blank=True, null=True)
-    mp_refresh_token = models.CharField(max_length=300, blank=True, null=True)
-    mp_user_id = models.CharField(max_length=50, blank=True, null=True)
 
-    mp_expires_at = models.DateTimeField(blank=True, null=True)
-
+    # Marketplace Opción B (SPLIT)
+    mp_collector_id = models.CharField(max_length=50, blank=True, null=True)
     mp_connected = models.BooleanField(default=False)
-        
+
     verificada = models.BooleanField(default=False)
+    saldo_pendiente = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    saldo_pagado = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+
+    def __str__(self):
+        return f"Tienda: {self.nombre_tienda}"
+    
+
     

@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --dark-bg: #0f0c29;
+        --card-bg: rgba(30, 30, 45, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --text-muted: #a0a0b9;
+    }
+
+    .page-container {
+        padding-top: 40px;
+        padding-bottom: 80px;
+    }
+
+    /* --- HEADER & TOOLBAR --- */
+    .page-header {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    @media (min-width: 768px) {
+        .page-header {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+    }
+
+    .page-title {
+        color: white;
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .search-box {
+        position: relative;
+        min-width: 300px;
+    }
+    .search-input {
+        width: 100%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--glass-border);
+        padding: 10px 15px 10px 40px;
+        border-radius: 50px;
+        color: white;
+        outline: none;
+        transition: 0.3s;
+    }
+    .search-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        background: rgba(0,0,0,0.3);
+    }
+    .search-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+    }
+
+    /* --- FILTROS (TABS) --- */
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        scrollbar-width: none; /* Firefox */
+    }
+    .filter-tabs::-webkit-scrollbar { display: none; } /* Chrome */
+
+    .tab-btn {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        color: var(--text-muted);
+        padding: 8px 20px;
+        border-radius: 30px;
+        white-space: nowrap;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: 0.3s;
+    }
+    .tab-btn:hover, .tab-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+    }
+
+    /* --- GRID DE TARJETAS --- */
+    .orders-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+    }
+
+    .order-card {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(12px);
+        border-radius: 20px;
+        padding: 20px;
+        transition: transform 0.3s, border-color 0.3s;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .order-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    /* Header de la tarjeta */
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+
+    .order-id {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .method-icon {
+        width: 32px;
+        height: 32px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+    }
+
+    /* Info Cliente */
+    .client-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    .avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1rem;
+    }
+
+    .client-details div { font-weight: 600; color: #e2e8f0; }
+    .client-details small { color: var(--text-muted); font-size: 0.85rem; }
+
+    /* Footer de la tarjeta */
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .total-price {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: white;
+    }
+    .total-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px;}
+
+    .btn-details {
+        background: rgba(255,255,255,0.05);
+        color: white;
+        border: 1px solid var(--glass-border);
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+        text-decoration: none;
+    }
+    .btn-details:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    /* Badges de Estado */
+    .status-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .st-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+
+    .st-paid { background: rgba(37, 99, 235, 0.15); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.3); }
+    .st-processing { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .st-shipped { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .st-delivered { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .st-cancelled { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+        grid-column: 1 / -1;
+    }
+
+</style>
+
+<div class="container page-container">
+
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="bi bi-inboxes-fill text-primary"></i> Órdenes Recibidas
+        </h1>
+        
+        <form class="search-box" method="get">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" name="q" class="search-input" placeholder="Buscar por ID o cliente..." value="{{ request.GET.q }}">
+        </form>
+    </div>
+
+    <div class="filter-tabs">
+        <a href="?estado=" class="tab-btn active">Todas</a>
+        <a href="?estado=paid" class="tab-btn">Pagadas</a>
+        <a href="?estado=processing" class="tab-btn">En Proceso</a>
+        <a href="?estado=shipped" class="tab-btn">Enviadas</a>
+        <a href="?estado=delivered" class="tab-btn">Entregadas</a>
+    </div>
+
+    <div class="orders-grid">
+        
+        {% for orden in ordenes %}
+        <article class="order-card">
+            
+            <div class="status-badge 
+                {% if orden.estado == 'paid' %}st-paid
+                {% elif orden.estado == 'processing' %}st-processing
+                {% elif orden.estado == 'shipped' %}st-shipped
+                {% elif orden.estado == 'delivered' %}st-delivered
+                {% elif orden.estado == 'cancelled' %}st-cancelled
+                {% endif %}">
+                <span class="st-dot"></span> {{ orden.get_estado_display|default:orden.estado }}
+            </div>
+
+            <div class="card-top">
+                <div class="order-id">
+                    <span class="white">#</span>{{ orden.id }}
+                </div>
+              
+            </div>
+                <div class="method-icon" title="{{ orden.metodo_entrega }}">
+                      {% if orden.metodo_entrega == 'delivery' %}
+                        <i class="bi bi-truck"></i>
+                    {% else %}
+                        <i class="bi bi-shop"></i>
+                    {% endif %}
+                </div>
+
+            <div class="client-info">
+                <div class="avatar-placeholder">
+                    {{ orden.user.username|make_list|first|upper }}
+                </div>
+                <div class="client-details">
+                    <div>{{ orden.user.username }}</div>
+                    <small>{{ orden.items.count }} productos</small>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div>
+                    <span class="total-label">Total Orden</span>
+                    <div class="total-price">${{ orden.total|floatformat:0 }}</div>
+                </div>
+
+                <a href="{% url 'ShoppingCart:detalle_orden_tienda' orden.id %}" class="btn-details" title="Ver Detalles">
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+        </article>
+        
+        {% empty %}
+        <div class="empty-state">
+            <i class="bi bi-box-seam" style="font-size: 4rem; opacity: 0.2; margin-bottom: 20px;"></i>
+            <h3>No hay órdenes aquí</h3>
+            <p>Aún no has recibido pedidos o no coinciden con tu búsqueda.</p>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

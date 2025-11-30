@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>💸 Fondos Pendientes de Liberación</h2>
+    <hr>
+
+    {% if ordenes %}
+        <table class="table table-dark table-striped mt-3">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tienda</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                    <th>Fecha completada</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for orden in ordenes %}
+                <tr>
+                    <td>{{ orden.id }}</td>
+                    <td>{{ orden.tienda.nombre_tienda }}</td>
+                    <td>{{ orden.user.username }}</td>
+                    <td>${{ orden.total }}</td>
+                    <td>{{ orden.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'MarketplaceAdmin:liberar_fondos' orden.id %}"
+                           class="btn btn-success btn-sm">
+                            Liberar fondos
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+        <p class="white">No hay fondos pendientes de liberación.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

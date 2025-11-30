@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Reclamo #{{ d.id }} — Orden {{ d.order.id }}</h2>
+    <hr>
+
+    <p><strong>Creado por:</strong> {{ d.creado_por.username }}</p>
+    <p><strong>Motivo:</strong><br>{{ d.motivo }}</p>
+
+    {% if d.evidencia %}
+        <p><strong>Evidencia:</strong></p>
+        <img src="{{ d.evidencia.url }}" width="350">
+    {% endif %}
+
+    <hr>
+
+    <a class="btn btn-success" href="{% url 'MarketplaceAdmin:resolver_seller' d.id %}">
+        Resolver a favor del vendedor
+    </a>
+
+    <a class="btn btn-danger" href="{% url 'MarketplaceAdmin:resolver_buyer' d.id %}">
+        Resolver a favor del comprador
+    </a>
+</div>
+{% endblock %}

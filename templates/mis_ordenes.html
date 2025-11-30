@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    :root {
+        --accent: #8b5cf6;
+        --accent-glow: rgba(139, 92, 246, 0.4);
+        --bg-card: rgba(30, 30, 45, 0.6);
+        --border-glass: rgba(255, 255, 255, 0.08);
+        --text-muted: #a0a0b9;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+    }
+
+    /* Contenedor principal */
+    .orders-wrapper {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding-top: 40px;
+        padding-bottom: 80px;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-title {
+        color: white;
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        background: linear-gradient(to right, #fff, #b197fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* --- TARJETA DE ORDEN (Reemplazo de TR) --- */
+    .order-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-glass);
+        backdrop-filter: blur(12px);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        display: flex;
+        flex-direction: column; /* Móvil primero */
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Barra lateral de color según estado (opcional) */
+    .order-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--accent);
+        opacity: 0.7;
+    }
+
+    .order-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        border-color: rgba(139, 92, 246, 0.3);
+    }
+
+    /* Layout Desktop */
+    @media (min-width: 768px) {
+        .order-card {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 25px;
+        }
+    }
+
+    /* Secciones de la tarjeta */
+    .order-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-grow: 1;
+        margin-bottom: 15px;
+    }
+    @media (min-width: 768px) { .order-info { margin-bottom: 0; } }
+
+    .shop-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--accent);
+        flex-shrink: 0;
+    }
+
+    .order-details h5 {
+        margin: 0;
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .order-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 4px;
+    }
+
+    /* Badges y Estados */
+    .badge-method {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: #e0e0e0;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+    }
+
+    /* Colores de estado dinámicos */
+    .st-pagada, .st-paid { color: #60a5fa; --dot: #60a5fa; }
+    .st-shipped, .st-enviado { color: #22d3ee; --dot: #22d3ee; }
+    .st-delivered, .st-entregado { color: #4ade80; --dot: #4ade80; }
+    .st-cancelled, .st-cancelado { color: #f87171; --dot: #f87171; }
+    .st-processing { color: #a78bfa; --dot: #a78bfa; }
+    .st-pending { color: #fbbf24; --dot: #fbbf24; }
+
+    .status-text {
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+    }
+    .status-text::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--dot);
+        margin-right: 8px;
+        box-shadow: 0 0 8px var(--dot);
+    }
+
+    /* Precio y Acciones */
+    .order-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 5px;
+        min-width: 140px;
+    }
+    
+    @media (max-width: 767px) {
+        .order-actions {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            border-top: 1px solid var(--border-glass);
+            padding-top: 15px;
+        }
+    }
+
+    .total-price {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: white;
+    }
+    .total-label { font-size: 0.75rem; color: var(--text-muted); margin-right: 5px; }
+
+    /* Botones */
+    .btn-glass {
+        background: rgba(255,255,255,0.05);
+        color: white;
+        border: 1px solid var(--border-glass);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-glass:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+
+    .btn-confirm {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .btn-confirm:hover {
+        background: #10b981;
+        color: white;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--bg-card);
+        border-radius: 16px;
+        border: 1px dashed var(--border-glass);
+    }
+    .empty-icon { font-size: 4rem; color: rgba(255,255,255,0.1); margin-bottom: 15px; }
+
+</style>
+
+<div class="container orders-wrapper">
+
+    <div class="page-header animate__animated animate__fadeInDown">
+        <div class="shop-icon" style="background: transparent; font-size: 2rem;">
+            <i class="bi bi-bag-check-fill"></i>
+        </div>
+        <div>
+            <h1 class="page-title">Mis Órdenes</h1>
+            <p class="text-muted m-0">Historial de compras y seguimiento</p>
+        </div>
+    </div>
+
+    {% if ordenes %}
+        <div class="d-flex flex-column gap-3">
+            {% for orden in ordenes %}
+            <article class="order-card st-{{ orden.estado }}">
+                
+                <div class="order-info">
+                    <div class="shop-icon">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <div class="order-details">
+                        <h5>{{ orden.tienda.nombre_tienda }}</h5>
+                        <div class="order-meta">
+                            <span>#{{ orden.id }}</span>
+                            <span class="text-white-50">•</span>
+                            <span class="badge-method">
+                                {% if orden.metodo_entrega == "delivery" %}
+                                    <i class="bi bi-truck"></i> Envío
+                                {% else %}
+                                    <i class="bi bi-shop-window"></i> Retiro
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mb-3 mb-md-0 px-md-4">
+                    <div class="status-text st-{{ orden.estado }}">
+                        {{ orden.get_estado_display|default:orden.estado|title }}
+                    </div>
+                </div>
+
+                <div class="order-actions">
+                    <div class="mb-2">
+                        <span class="total-label">Total</span>
+                        <span class="total-price">${{ orden.total|floatformat:0 }}</span>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        {% if orden.estado == "delivered" %}
+                            <a href="{% url 'ShoppingCart:confirmar_recepcion' orden.id %}" 
+                               class="btn-glass btn-confirm"
+                               title="Confirmar que recibí el pedido">
+                                <i class="bi bi-check-lg"></i> <span class="d-none d-md-inline">Recibido</span>
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'User:detalle_orden_usuario' orden.id %}" class="btn-glass">
+                            <i class="bi bi-eye"></i> Ver detalle
+                        </a>
+                    </div>
+                </div>
+
+            </article>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-cart-x"></i></div>
+            <h3 class="text-white">Aún no tienes órdenes</h3>
+            <p class="text-muted">Parece que no has realizado ninguna compra todavía.</p>
+            <a href="/" class="btn btn-primary mt-3" style="background: var(--accent); border:none;">
+                Ir a la tienda
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

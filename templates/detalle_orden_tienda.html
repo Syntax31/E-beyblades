@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --dark-bg: #0f0c29;
+        --card-bg: rgba(30, 30, 45, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --text-muted: #a0a0b9;
+        
+        /* Estados */
+        --st-paid: #3b82f6;
+        --st-process: #8b5cf6;
+        --st-ship: #f59e0b;
+        --st-done: #10b981;
+        --st-cancel: #ef4444;
+    }
+
+    .admin-container {
+        padding-top: 40px;
+        padding-bottom: 80px;
+    }
+
+    /* Cards */
+    .glass-card {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(12px);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .card-header-custom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .card-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Status Badge */
+    .status-chip {
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .st-paid { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .st-processing { background: rgba(139, 92, 246, 0.2); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .st-shipped { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .st-delivered { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .st-cancelled { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Product List */
+    .admin-product-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .admin-product-item:last-child { border-bottom: none; }
+    
+    .prod-info strong { color: white; display: block; font-size: 1rem; }
+    .prod-info small { color: var(--text-muted); }
+    .prod-pricing { text-align: right; color: white; }
+
+    /* Info List */
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+    }
+    .info-label { color: var(--text-muted); }
+    .info-val { color: white; font-weight: 500; }
+    .info-total { font-size: 1.2rem; font-weight: 800; color: #10b981; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--glass-border); }
+
+    /* Action Buttons */
+    .action-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn-admin {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        text-decoration: none;
+        color: white;
+    }
+    .btn-admin:hover { transform: translateY(-2px); color: white; }
+
+    .btn-accept { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); }
+    .btn-reject { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-reject:hover { background: #ef4444; }
+    
+    .btn-process { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 15px rgba(217, 119, 6, 0.3); }
+    .btn-complete { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3); }
+
+</style>
+
+<div class="container admin-container">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h1 class="text-white fw-bold m-0"><i class="bi bi-box-seam"></i> Orden #{{ orden.id }}</h1>
+            <p class="white">Gestionar detalles y estado del pedido</p>
+        </div>
+        
+        <div class="status-chip 
+            {% if orden.estado == 'paid' %}st-paid
+            {% elif orden.estado == 'processing' %}st-processing
+            {% elif orden.estado == 'shipped' %}st-shipped
+            {% elif orden.estado == 'delivered' %}st-delivered
+            {% elif orden.estado == 'cancelled' %}st-cancelled
+            {% endif %}">
+            <i class="bi bi-circle-fill" style="font-size: 8px;"></i> {{ orden.get_estado_display|default:orden.estado|title }}
+        </div>
+    </div>
+
+    <div class="row">
+        
+        <div class="col-lg-8">
+            
+            <div class="glass-card">
+                <div class="card-header-custom">
+                    <h5 class="card-title"><i class="bi bi-cart3"></i> Productos en la orden</h5>
+                    <span class="white">{{ orden.items.count }} items</span>
+                </div>
+
+                <div class="product-list">
+                    {% for item in orden.items.all %}
+                    <div class="admin-product-item">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 45px; height: 45px; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                {% if item.producto.imagen %}
+                                    <img src="{{ item.producto.imagen.url }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                                {% else %}
+                                    <i class="bi bi-image text-muted"></i>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="prod-info">
+                                <strong>{{ item.producto.nombre }}</strong>
+                                <small>Cant: {{ item.cantidad }} x ${{ item.precio_unitario|floatformat:0 }}</small>
+                            </div>
+                        </div>
+                        <div class="prod-pricing">
+                            <span class="d-block fw-bold">${{ item.subtotal|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-header-custom">
+                    <h5 class="card-title"><i class="bi bi-person-badge"></i> Datos del Cliente</h5>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <small class="white d-block">Usuario</small>
+                        <span class="text-white fs-5">{{ orden.user.username }}</span>
+                        {% if orden.user.email %}
+                            <div class="white small">{{ orden.user.email }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <small class="white d-block">Método de Entrega</small>
+                        <span class="text-white">
+                            {% if orden.metodo_entrega == 'delivery' %}
+                                <i class="bi bi-truck text-warning"></i> Envío a domicilio
+                            {% else %}
+                                <i class="bi bi-shop text-info"></i> Retiro en tienda
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+            
+            <div class="glass-card border-top border-4 border-primary">
+                <h5 class="card-title mb-3">⚙️ Panel de Control</h5>
+                
+                <div class="action-group">
+                    
+                    
+                    {% if orden.estado == "paid" %}
+                        <div class="alert alert-info bg-opacity-10 border-0 text-black small mb-2" >
+                            <i class="bi bi-info-circle me-1" ></i> Revisar stock antes de aceptar.
+                        </div>
+
+                        {% if orden.metodo_entrega == "delivery" %}
+                            <a href="{% url 'ShoppingCart:aceptar_orden' orden.id %}" class="btn-admin btn-accept">
+                                <i class="bi bi-check-lg"></i> Aceptar y Preparar
+                            </a>
+                        {% else %}
+                             <a href="{% url 'ShoppingCart:aceptar_orden' orden.id %}" class="btn-admin btn-accept">
+                                <i class="bi bi-shop"></i> Aceptar (Retiro)
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'ShoppingCart:rechazar_orden' orden.id %}" 
+                           class="btn-admin btn-reject"
+                           onclick="return confirm('¿Rechazar esta orden? Se reembolsará el dinero.');">
+                            <i class="bi bi-x-circle"></i> Rechazar Orden
+                        </a>
+                    {% endif %}
+
+                    {% if orden.estado == "processing" %}
+                        {% if orden.metodo_entrega == "retiro" %}
+                            <a href="{% url 'ShoppingCart:marcar_listo_retiro' orden.id %}" class="btn-admin btn-process">
+                                <i class="bi bi-shop"></i> Listo para Retirar
+                            </a>
+                        {% elif orden.metodo_entrega == "delivery" %}
+                            <a href="{% url 'ShoppingCart:marcar_enviado' orden.id %}" class="btn-admin btn-process">
+                                <i class="bi bi-truck"></i> Marcar como Enviado
+                            </a>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if orden.estado == "shipped" %}
+                        <a href="{% url 'ShoppingCart:marcar_entregada' orden.id %}" class="btn-admin btn-complete">
+                            <i class="bi bi-check-circle-fill"></i> Confirmar Entrega
+                        </a>
+                    {% endif %}
+
+                    {% if puede_apelar %}
+                        <a href="{% url 'ShoppingCart:crear_apelacion' disputa.id %}" class="btn-admin btn-process mt-2">
+                            <i class="bi bi-megaphone"></i> Ver Apelación
+                        </a>
+                    {% endif %}
+                    
+                    {% if not orden.reclamo_abierto and orden.estado == "ready_pickup" %}
+                        <a href="{% url 'ShoppingCart:abrir_reclamo' orden.id %}"
+                        class="btn-admin btn-reject mt-2">
+                            <i class="bi bi-exclamation-triangle"></i> Reportar Problema
+                        </a>
+                    {% endif %}
+
+                    {% if not orden.reclamo_abierto and orden.estado == "delivered" %}
+                        <a href="{% url 'ShoppingCart:abrir_reclamo' orden.id %}"
+                        class="btn-admin btn-reject mt-2">
+                            <i class="bi bi-exclamation-triangle"></i> Reportar Problema
+                        </a>
+                    {% endif %}
+
+                    {% if orden.metodo_entrega == "retiro" and orden.estado == "ready_pickup" %}
+                        <a href="{% url 'ShoppingCart:marcar_entregado_retiro' orden.id %}"
+                        class="btn-admin btn-complete mt-2">
+                            <i class="bi bi-bag-check-fill"></i> Confirmar Entrega al Cliente
+                        </a>
+                    {% endif %}
+
+
+
+                    {% if orden.estado == 'delivered' or orden.estado == 'cancelled' or orden.estado == 'received' %}
+                        <p class="text-center text-muted small m-0">No hay acciones pendientes.</p>
+                    {% endif %}
+
+                    
+
+                    
+
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h5 class="card-title mb-3">Resumen Financiero</h5>
+                
+                <div class="info-row">
+                    <span class="info-label">Subtotal</span>
+                    <span class="info-val">${{ orden.subtotal|default:orden.total|floatformat:0 }}</span>
+                </div>
+                <div class="info-row info-total">
+                    <span>Total</span>
+                    <span>${{ orden.total|floatformat:0 }}</span>
+                </div>
+            </div>
+
+            <a href="{% url 'ShoppingCart:ordenes_tienda' %}" class="btn btn-outline-light w-100 border-0" style="background: rgba(255,255,255,0.05);">
+                <i class="bi bi-arrow-left"></i> Volver al listado
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

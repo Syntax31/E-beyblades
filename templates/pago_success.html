@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    :root {
+        --success-color: #00b894;
+        --success-glow: rgba(0, 184, 148, 0.4);
+        --accent-color: #6c2bd9;
+        --bg-dark: #0f0c29;
+        --card-bg: rgba(20, 20, 35, 0.6);
+        --text-muted: #b2bec3;
+    }
+
+    /* Contenedor principal centrado */
+    .success-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: radial-gradient(circle at center, rgba(108, 43, 217, 0.15) 0%, transparent 70%);
+    }
+
+    /* Tarjeta de Éxito */
+    .success-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 100%;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        animation: slideUp 0.6s ease-out forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    /* Animación de entrada */
+    @keyframes slideUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Icono Animado */
+    .icon-container {
+        width: 80px;
+        height: 80px;
+        background: rgba(0, 184, 148, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        position: relative;
+    }
+
+    .icon-container i {
+        font-size: 3rem;
+        color: var(--success-color);
+        animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s forwards;
+        transform: scale(0);
+    }
+
+    .icon-ring {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 2px solid var(--success-color);
+        animation: ripple 2s infinite;
+        opacity: 0;
+    }
+
+    @keyframes scaleIn {
+        to { transform: scale(1); }
+    }
+
+    @keyframes ripple {
+        0% { transform: scale(1); opacity: 0.8; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    /* Textografía */
+    .success-title {
+        color: white;
+        font-weight: 700;
+        margin-bottom: 10px;
+        font-size: 2rem;
+    }
+
+    .success-message {
+        color: var(--text-muted);
+        margin-bottom: 30px;
+        font-size: 1.05rem;
+    }
+
+    /* Caja de detalles (Recibo) */
+    .receipt-box {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+        margin-bottom: 30px;
+        text-align: left;
+    }
+
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+    }
+    
+    .receipt-row:last-child { margin-bottom: 0; }
+
+    .receipt-label { color: var(--text-muted); }
+    .receipt-value { 
+        color: white; 
+        font-family: 'Courier New', monospace; /* Estilo ticket */
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    /* Botones */
+    .btn-action {
+        display: inline-block;
+        padding: 12px 30px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: transform 0.2s, box-shadow 0.2s;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .btn-primary-glow {
+        background: linear-gradient(135deg, var(--accent-color), #8b5cf6);
+        color: white;
+        box-shadow: 0 4px 15px rgba(108, 43, 217, 0.4);
+    }
+    
+    .btn-primary-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(108, 43, 217, 0.6);
+        color: white;
+    }
+
+    .btn-secondary-outline {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .btn-secondary-outline:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+    }
+
+</style>
+
+<div class="success-wrapper">
+    <div class="success-card">
+        
+        <div class="icon-container">
+            <div class="icon-ring"></div>
+            <i class="bi bi-check-lg"></i>
+        </div>
+
+        <h1 class="success-title">¡Pago Exitoso!</h1>
+        <p class="success-message">Tu transacción se ha completado correctamente. Hemos enviado un correo de confirmación.</p>
+
+        {% if payment_id %}
+        <div class="receipt-box">
+            <div class="receipt-row">
+                <span class="receipt-label">ID de Transacción</span>
+                <span class="receipt-value">{{ payment_id }}</span>
+            </div>
+            
+            {% if external_reference %}
+            <div class="receipt-row">
+                <span class="receipt-label">Orden de Compra</span>
+                <span class="receipt-value">#{{ external_reference }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="receipt-row mt-2 pt-2 border-top border-secondary" style="border-color: rgba(255,255,255,0.1) !important;">
+                <span class="receipt-label">Estado</span>
+                <span class="receipt-value text-success">Aprobado</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="d-grid gap-2">
+          
+            <li class="btn-action btn-primary-glow">
+                    <a class="nav-link" href="{% url 'User:mis_ordenes' %}">Mis órdenes</a>
+                </li>
+            </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  .resolver-wrap{
+    max-width:900px;
+    margin:28px auto;
+    padding:18px;
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius:12px;
+    padding:18px;
+    color: #fff;
+  }
+  .card h2{ margin:0 0 12px 0; font-size:1.25rem; }
+  .meta { color: #cfd6e6; margin-bottom:14px; }
+  .meta strong{ color:#fff; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .btn {
+    padding:10px 14px;
+    border-radius:10px;
+    font-weight:700;
+    cursor:pointer;
+    border: none;
+  }
+  .btn-danger { background: linear-gradient(90deg,#d9534f,#c12b2b); color:#fff; }
+  .btn-warning { background: linear-gradient(90deg,#f0ad4e,#e07a00); color:#111; }
+  .btn-success { background: linear-gradient(90deg,#5cb85c,#2d8a2d); color:#fff; }
+  .btn-secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#cfd6e6; padding:8px 10px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+  .note { background: rgba(255,255,255,0.02); border-left:4px solid rgba(255,255,255,0.03); padding:10px; color:#dfe7f7; border-radius:6px; margin-top:12px; }
+  @media(max-width:600px){ .actions{ flex-direction:column; } .btn{ width:100%; } }
+</style>
+
+<div class="resolver-wrap">
+  <div class="card" role="region" aria-label="Gestionar reclamo">
+    <h2>Gestionar reclamo — Orden #{{ orden.id }}</h2>
+
+    <div class="meta" aria-hidden="false">
+      <div><strong>Motivo:</strong> {{ orden.motivo_reclamo|default:"(no informado)" }}</div>
+      <div><strong>Tienda:</strong> {{ orden.tienda.nombre_tienda|default:"—" }}</div>
+      <div><strong>Cliente:</strong> {% if orden.user %}{{ orden.user.get_full_name|default:orden.user.username }}{% else %}—{% endif %}</div>
+      <div><strong>Fecha reclamo:</strong> {% if orden.reclamo_fecha %}{{ orden.reclamo_fecha|date:"Y-m-d H:i" }}{% else %}&mdash;{% endif %}</div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="note" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" aria-label="Form acciones reclamo">
+      {% csrf_token %}
+      <div class="actions">
+        <button name="accion" value="reembolsar" class="btn btn-danger" title="Reembolsar al cliente" type="submit">
+          Reembolsar al cliente
+        </button>
+
+        <button name="accion" value="liberar" class="btn btn-warning" title="Liberar fondos a la tienda" type="submit">
+          Liberar fondos a la tienda
+        </button>
+
+        <button name="accion" value="resolver" class="btn btn-success" title="Marcar reclamo como resuelto sin acción" type="submit">
+          Resolver sin acción
+        </button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label for="nota_admin" style="display:block; color:#cfd6e6; margin-bottom:6px;">Nota interna (opcional)</label>
+        <textarea id="nota_admin" name="nota_admin" rows="4" style="width:100%; border-radius:8px; padding:8px; background:transparent; border:1px solid rgba(255,255,255,0.06); color:#fff;">{{ request.POST.nota_admin|default:"" }}</textarea>
+      </div>
+    </form>
+
+    <div style="margin-top:14px; display:flex; gap:8px; align-items:center;">
+      <a class="btn-secondary" href="{% url 'MarketplaceAdmin:admin_reclamos' %}">← Volver a reclamos</a>
+      {% if orden.id %}
+        <a class="btn-secondary" href="{% url 'order_receipt_pdf' orden.id %}" target="_blank" rel="noopener" title="Descargar comprobante (PDF)">Descargar comprobante</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

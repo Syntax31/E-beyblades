@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  :root{
+    --bg-panel: linear-gradient(180deg, #07060a, #0b0b0f);
+    --card-bg: rgba(255,255,255,0.02);
+    --muted: #bfc7d6;
+    --accent: linear-gradient(90deg,#6c2bd9,#ff6ec7);
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --glass: rgba(255,255,255,0.03);
+    --radius: 12px;
+  }
+
+  .wrap{ max-width:1200px; margin:28px auto; padding:18px; color:#fff; }
+
+  .header{
+    display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:18px;
+  }
+  .title { font-size:1.4rem; font-weight:800; letter-spacing:0.2px; }
+  .subtitle { color:var(--muted); font-size:0.95rem; }
+
+  .controls { display:flex; gap:10px; align-items:center; }
+  .search {
+    display:flex; gap:8px; align-items:center;
+    background:var(--card-bg); border:1px solid var(--glass); padding:6px 8px; border-radius:10px;
+  }
+  .search input{
+    background:transparent; border:0; outline:none; color:#fff; width:260px; padding:6px;
+  }
+  .btn {
+    background:var(--accent); border:none; color:#fff; padding:8px 12px; border-radius:10px; font-weight:700; cursor:pointer;
+    box-shadow: 0 8px 24px rgba(108,43,217,0.08);
+  }
+  .btn.ghost {
+    background:transparent; border:1px solid var(--glass); color:var(--muted); padding:8px 10px; border-radius:10px;
+  }
+
+  .grid {
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:14px;
+  }
+  @media(max-width:980px){ .grid{ grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:640px){ .grid{ grid-template-columns: 1fr; } }
+
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.01));
+    border:1px solid var(--glass);
+    padding:14px; border-radius:var(--radius); min-height:120px; display:flex; flex-direction:column; justify-content:space-between;
+  }
+
+  .card-head { display:flex; gap:10px; align-items:center; }
+  .badge-id { font-weight:800; color:#fff; background: rgba(255,255,255,0.04); padding:8px 10px; border-radius:8px; }
+  .card-meta { color:var(--muted); font-size:0.86rem; }
+  .reason { margin-top:8px; color:#e9eefb; font-weight:600; font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+
+  .card-footer { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; }
+  .status {
+    font-weight:800; padding:6px 8px; border-radius:10px; font-size:0.85rem;
+  }
+  .status.open { background: rgba(255,230,0,0.10); color:#ffd700; border:1px solid rgba(255,215,0,0.06); }
+  .status.wait { background: rgba(108,43,217,0.10); color:#6c2bd9; border:1px solid rgba(108,43,217,0.06); }
+
+  .actions { display:flex; gap:8px; }
+  .link { background:transparent; border:1px solid var(--glass); color:var(--muted); padding:8px 10px; border-radius:8px; text-decoration:none; display:inline-flex; gap:8px; align-items:center; }
+
+  .empty {
+    padding:28px; border-radius:12px; text-align:center; color:var(--muted); background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  }
+
+  /* Accessible focus */
+  a:focus, button:focus, input:focus { outline:3px solid rgba(108,43,217,0.14); outline-offset:2px; }
+
+</style>
+
+<div class="wrap" role="main" aria-labelledby="disputas-title">
+  <header class="header">
+    <div>
+      <div id="disputas-title" class="title">Disputas y reclamos</div>
+      <div class="subtitle">Listado de disputas en estado abierto — revisa y resuelve rápidamente</div>
+    </div>
+
+    <div class="controls" role="region" aria-label="Controles">
+      <form method="get" class="search" role="search" aria-label="Buscar disputas">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.35-4.35" stroke="#bfc7d6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input name="q" type="search" placeholder="Buscar..." value="{{ q }}">
+        <button type="submit" class="btn ghost">Buscar</button>
+      </form>
+
+
+    </div>
+  </header>
+
+  {% if disputas %}
+    <div class="grid" role="list" aria-label="Lista de disputas">
+      {% for d in disputas %}
+        <article class="card" role="listitem" aria-labelledby="dis-{{ d.id }}">
+          <div>
+            <div class="card-head">
+              <div class="badge-id">#{{ d.id }}</div>
+              <div>
+                <div style="font-weight:800; font-size:1rem;color:white">Orden #{{ d.order.id|default:"—" }} · {{ d.order.tienda.nombre_tienda|default:"—" }}</div>
+                <div class="card-meta">Creado por: {{ d.creado_por.get_full_name|default:d.creado_por.username }} · <span class="card-meta">{{ d.creado_por.email }}</span></div>
+              </div>
+            </div>
+
+            <div class="reason" id="dis-{{ d.id }}">{{ d.motivo|default:"(sin detalle)" }}</div>
+          </div>
+
+          <div class="card-footer">
+            <div>
+              <div class="card-meta">{{ d.fecha_creacion|date:"d/m/Y H:i" }}</div>
+              {% if d.estado == "open" %}
+                <div class="status open" aria-live="polite">Abierto</div>
+              {% else %}
+                <div class="status wait">{{ d.get_estado_display|default:d.estado }}</div>
+              {% endif %}
+            </div>
+
+            <div class="actions" role="group" aria-label="Acciones disputa {{ d.id }}">
+              <a class="link" href="{% url 'MarketplaceAdmin:detalle_disputa' d.id %}" title="Ver disputa">Ver</a>
+              <a class="link" href="{% url 'MarketplaceAdmin:resolver_buyer' d.id %}" title="Resolver a favor comprador" onclick="return confirm('Resolver a favor del comprador?');">Buyer</a>
+              <a class="link" href="{% url 'MarketplaceAdmin:resolver_seller' d.id %}" title="Resolver a favor vendedor" onclick="return confirm('Resolver a favor del vendedor?');">Seller</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <!-- paging placeholder -->
+    {% if is_paginated %}
+      <nav aria-label="Paginación" style="margin-top:18px; display:flex; justify-content:center; gap:8px;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}" class="link">Anterior</a>
+        {% endif %}
+        <span class="card-meta">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}" class="link">Siguiente</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <div class="empty">
+      <strong>No hay disputas abiertas</strong>
+      <div style="margin-top:8px;" class="subtitle">Cuando haya reclamos activos, aparecerán aquí para revisión.</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

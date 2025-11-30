@@ -99,6 +99,12 @@ class RegisterUserForm(UserCreationForm):
         return pwd
 
 
+import re
+from django import forms
+from django.core.exceptions import ValidationError
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+
 
 class RegisterStoreForm(UserCreationForm):
     
@@ -144,7 +150,7 @@ class RegisterStoreForm(UserCreationForm):
         required=False,
         widget=forms.TextInput(attrs={
             "class": "form-control",
-            "placeholder": "Número de contacto"
+            "placeholder": "+56 9 1234 5678"
         })
     )
 
@@ -183,12 +189,14 @@ class RegisterStoreForm(UserCreationForm):
         for fieldname in ["username", "password1", "password2"]:
             self.fields[fieldname].help_text = None
 
-        # Cambiar labels
         self.fields["username"].label = "Usuario administrador"
         self.fields["password1"].label = "Elige tu Contraseña"
         self.fields["password2"].label = "Confirmar contraseña"
 
-    # VALIDACIÓN PARA TIENDAS TAMBIÉN
+
+    # -----------------------------------------------------
+    # 🔒 VALIDACIÓN DE CONTRASEÑA
+    # -----------------------------------------------------
     def clean_password1(self):
         pwd = self.cleaned_data.get("password1")
 
@@ -204,6 +212,29 @@ class RegisterStoreForm(UserCreationForm):
             )
 
         return pwd
+
+    # -----------------------------------------------------
+    # 📱 VALIDACIÓN DE TELÉFONO CHILENO
+    # -----------------------------------------------------
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get("telefono")
+
+        if not telefono:
+            return telefono  # opcional
+
+        # Normalizamos espacios
+        tel = telefono.replace(" ", "")
+
+        # EXPRESIÓN REGULAR PARA TELÉFONO CHILENO
+        patron = r'^(?:\+?56)?9\d{8}$'
+
+        if not re.match(patron, tel):
+            raise ValidationError(
+                "Número de teléfono inválido. Usa formato chileno como: +56998765432 o 9 8765 4321"
+            )
+
+        return telefono
+
 
 import re
 

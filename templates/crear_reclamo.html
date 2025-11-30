@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Enviar reclamo — Orden #{{ orden.id }}</h2>
+    <hr>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Motivo del reclamo</label>
+        <textarea name="motivo" class="form-control" required></textarea>
+
+        <label class="mt-3">Evidencia (opcional)</label>
+        <input type="file" name="evidencia" class="form-control">
+
+        <button class="btn btn-danger mt-3">Enviar reclamo</button>
+    </form>
+
+</div>
+{% endblock %}

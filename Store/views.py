@@ -6,6 +6,54 @@ from .forms import ProductForm
 from .models import Product
 from User.models import StoreProfile
 from django.contrib import messages
+from django.shortcuts import get_object_or_404
+from django.http import HttpResponseForbidden
+
+
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+
+@login_required
+def editar_producto(request, product_id):
+    tienda = request.user.storeprofile
+    producto = get_object_or_404(Product, id=product_id, tienda=tienda)
+
+    if request.method == "POST":
+        form = ProductForm(request.POST, request.FILES, instance=producto)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Producto editado correctamente.")
+            return redirect("Store:productos_list")
+        else:
+            return render(request, "editar_producto_form.html", {
+                "form": form,
+                "producto": producto
+            })
+
+    else:
+        form = ProductForm(instance=producto)
+
+    return render(request, "editar_producto_form.html", {
+        "form": form,
+        "producto": producto
+    })
+
+
+
+
+@login_required
+def eliminar_producto(request, product_id):
+    producto = get_object_or_404(Product, id=product_id)
+
+    if producto.tienda.user != request.user:
+        return HttpResponseForbidden("No puedes eliminar este producto.")
+
+    producto.delete()
+    messages.success(request, "Producto eliminado correctamente.")
+    return redirect("Store:productos_list")
+
+
 
 @login_required
 def crear_producto(request):

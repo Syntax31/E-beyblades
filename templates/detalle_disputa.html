@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .card-dark {
+        background: #0d0d0d;
+        border: 1px solid #222;
+        padding: 20px;
+        border-radius: 12px;
+        color: white;
+        margin-bottom: 20px;
+    }
+    .badge-open { background:#dc3545; }
+    .badge-wait { background:#ffc107; color:black; }
+    .badge-seller { background:#0d6efd; }
+    .badge-buyer { background:#198754; }
+</style>
+
+<div class="container py-4">
+
+    <h2 class="text-light mb-4">
+        <i class="bi bi-flag-fill"></i> Reclamo de Orden #{{ d.order.id }}
+    </h2>
+
+    <!-- INFO PRINCIPAL DEL RECLAMO -->
+    <div class="card-dark">
+
+        <h4 class="mb-3">Información del reclamo</h4>
+
+        <p><strong>Creado por:</strong> {{ d.creado_por.username }}</p>
+        <p><strong>Fecha:</strong> {{ d.fecha_creacion|date:"d/m/Y H:i" }}</p>
+
+        <p>
+            <strong>Estado actual:</strong>
+            {% if d.estado == "open" %}
+                <span class="badge badge-open">Abierto</span>
+            {% elif d.estado == "waiting_admin" %}
+                <span class="badge badge-wait">Esperando resolución admin</span>
+            {% elif d.estado == "resolved_buyer" %}
+                <span class="badge badge-buyer">Resuelto a favor del comprador</span>
+            {% elif d.estado == "resolved_seller" %}
+                <span class="badge badge-seller">Resuelto a favor del vendedor</span>
+            {% endif %}
+        </p>
+
+        <hr class="border-secondary">
+
+        <p><strong>Motivo:</strong></p>
+        <p>{{ d.motivo }}</p>
+
+        {% if d.evidencia %}
+            <p class="mt-3"><strong>Evidencia enviada:</strong></p>
+            <img src="{{ d.evidencia.url }}" alt="Evidencia" class="img-fluid rounded" style="max-width:400px;">
+        {% else %}
+            <p class="text-muted">No se adjuntó evidencia.</p>
+        {% endif %}
+
+    </div>
+
+    <!-- INFO DE LA ORDEN -->
+    <div class="card-dark">
+        <h4 class="mb-3">Información de la orden</h4>
+
+        <p><strong>Comprador:</strong> {{ d.order.user.username }}</p>
+        <p><strong>Tienda:</strong> {{ d.order.tienda.nombre_tienda }}</p>
+        <p><strong>Monto total:</strong> ${{ d.order.total }}</p>
+        <p><strong>Estado:</strong> {{ d.order.get_estado_display }}</p>
+
+        <a href="{% url 'MarketplaceAdmin:reporte_orden_pdf' d.order.id %}"
+        class="btn btn-success mt-2">
+            Descargar PDF de la Orden
+        </a>
+
+    </div>
+
+    <!-- ACCIONES DEL ADMINISTRADOR -->
+    {% if d.estado == "open" or d.estado == "waiting_admin" %}
+    <div class="card-dark">
+        <h4 class="mb-3">Acciones del administrador</h4>
+
+        <div class="d-flex gap-3">
+
+            <a href="{% url 'MarketplaceAdmin:resolver_buyer' d.id %}"
+               class="btn btn-success">
+                <i class="bi bi-person-fill-check"></i> Resolver a favor del comprador
+            </a>
+
+            <a href="{% url 'MarketplaceAdmin:resolver_seller' d.id %}"
+               class="btn btn-primary">
+                <i class="bi bi-shop"></i> Resolver a favor de la tienda
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="card-dark">
+        <h4>Reclamo resuelto</h4>
+        <p>Resolución final: <strong>{{ d.get_estado_display }}</strong></p>
+        <p>Fecha resolución: {{ d.fecha_resolucion|date:"d/m/Y H:i" }}</p>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

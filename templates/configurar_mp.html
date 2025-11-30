@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="text-white mb-4">
+        <i class="bi bi-credit-card"></i> Conectar MercadoPago
+    </h2>
+
+    <div class="card p-4 bg-dark text-light">
+
+        <ul>
+                <h2>Configurar Mercado Pago</h2>
+          <p>Ingresa tu <strong>Collector ID</strong> de Mercado Pago para habilitar el sistema de pagos.</p>
+
+        </ul>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="btn btn-primary w-100 mt-3">
+                Guardar claves
+            </button>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

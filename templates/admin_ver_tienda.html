@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.page-header {
+    background: linear-gradient(90deg, #101010, #1f1f1f);
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 30px;
+    color: white;
+}
+.metric-box {
+    background: #0f0f0f;
+    border: 1px solid #333;
+    padding: 20px;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(255,255,255,0.1);
+}
+.metric-title { color: #aaa; }
+.metric-value { font-size: 1.8rem; font-weight: bold; }
+.section-title {
+    border-left: 5px solid #6c2bd9;
+    padding-left: 10px;
+    font-size: 22px;
+    margin-top: 35px;
+    color: #ddd;
+}
+.product-card {
+    background: #111;
+    color: white;
+    border: 1px solid #333;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+</style>
+
+<div class="container py-4">
+
+    <div class="page-header">
+        <h2><i class="bi bi-shop"></i> Detalles de tienda: {{ tienda.nombre_tienda }}</h2>
+    </div>
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+            <div class="metric-box">
+                <div class="metric-title">Productos</div>
+                <div class="metric-value">{{ total_productos }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-box">
+                <div class="metric-title">Órdenes</div>
+                <div class="metric-value">{{ total_ordenes }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-box">
+                <div class="metric-title">Ventas Totales</div>
+                <div class="metric-value">${{ ventas_totales }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-box">
+                <div class="metric-title">Ventas este mes</div>
+                <div class="metric-value">${{ ventas_mes }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+            <div class="metric-box">
+                <div class="metric-title">Seguidores</div>
+                <div class="metric-value">{{ seguidores }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-box">
+                <div class="metric-title">Visitas</div>
+                <div class="metric-value">{{ visitas }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 text-end">
+            <a href="{% url 'MarketplaceAdmin:reporte_tienda_pdf' tienda.id %}" 
+            class="btn btn-success mt-3">
+                Descargar reporte PDF
+            </a>
+
+        </div>
+
+    </div>
+     
+    <!-- Productos -->
+    <h3 class="section-title">Productos publicados</h3>
+
+    <div class="row">
+        {% for p in productos %}
+        <div class="col-md-4">
+            <div class="product-card">
+                <strong>{{ p.nombre }}</strong><br>
+                ${{ p.precio }}
+                <br><small>Stock: {{ p.stock }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Órdenes recientes -->
+    <h3 class="section-title">Últimas órdenes</h3>
+
+    <table class="table table-dark table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for o in ultimas_ordenes %}
+            <tr>
+                <td>{{ o.id }}</td>
+                <td>{{ o.user.username }}</td>
+                <td>${{ o.total }}</td>
+                <td>{{ o.estado }}</td>
+                <td>{{ o.fecha_creacion|date:"d/m/Y H:i" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

@@ -26,12 +26,22 @@ SECRET_KEY = 'django-insecure-v^wu_fxq4m%nl4j5ap9_k5$k=pucpnv^_ug51^hgu)0agk5&9k
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "127.0.0.1",
+    "localhost",
+    "reta-riotous-linwood.ngrok-free.dev"
+]
+
 
 MP_CLIENT_ID = "TU_CLIENT_ID"
 MP_CLIENT_SECRET = "TU_CLIENT_SECRET"
 MP_REDIRECT_URI = "https://127.0.0.1:8000/ShoppingCart/mercadopago/callback/"
 
+MP_PLATFORM_ACCESS_TOKEN = "APP_USR-8487014731627844-112622-246831387568a30b09d94cf75f674aa9-3019382287"
+
+MARKETPLACE_BALANCE = {
+    "integrador": 0  # aquí vive el dinero antes de ser liberado
+}
 
 # URL donde MercadoPago devolverá el OAuth
 MP_REDIRECT_URI = "http://localhost:8000/ShoppingCart/mercadopago/callback/"
@@ -52,9 +62,15 @@ INSTALLED_APPS = [
     'Store',
     'ShoppingCart',
     'django.contrib.humanize',
+    'MarketplaceAdmin',
 
     
+    
 ]
+
+
+LOGIN_REDIRECT_URL = '/dashboard/'
+LOGOUT_REDIRECT_URL = '/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -168,3 +184,7 @@ MEDIA_URL = '/media/'
 # settings.py
 
 DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://reta-riotous-linwood.ngrok-free.dev",
+]
