@@ -8,16 +8,9 @@ import requests
 from django.conf import settings  # <--- ¡NO OLVIDES ESTA IMPORTACIÓN!
 
 def get_base_url():
-    """
-    Usa la configuración de settings.py para definir la URL base.
-    """
     if hasattr(settings, 'BASE_URL'):
         return settings.BASE_URL
-    
-    # Fallback directo a tu IP de EC2 por seguridad
     return "http://3.140.197.85:8000"
-
-# ... (El resto de la función crear_pago_mp sigue igual) ...
 
 
 def crear_pago_mp(tienda, carrito, checkout_data):
