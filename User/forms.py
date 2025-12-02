@@ -163,6 +163,16 @@ class RegisterStoreForm(UserCreationForm):
         })
     )
 
+    # 🌟 NUEVO — FOTO DE LA TIENDA
+    foto_tienda = forms.ImageField(
+        required=False,
+        label="Foto de la tienda",
+        widget=forms.FileInput(attrs={
+            "class": "form-control",
+            "accept": "image/*"
+        })
+    )
+
     class Meta:
         model = User
         fields = ["username", "email", "password1", "password2"]
@@ -192,7 +202,6 @@ class RegisterStoreForm(UserCreationForm):
         self.fields["username"].label = "Usuario administrador"
         self.fields["password1"].label = "Elige tu Contraseña"
         self.fields["password2"].label = "Confirmar contraseña"
-
 
     # -----------------------------------------------------
     # 🔒 VALIDACIÓN DE CONTRASEÑA
@@ -235,7 +244,104 @@ class RegisterStoreForm(UserCreationForm):
 
         return telefono
 
+from django import forms
+from .models import UserProfile
 
+
+class EditUserProfileForm(forms.ModelForm):
+
+    TIPOS_FAVORITOS_CHOICES = [
+        ("Ataque", "Ataque"),
+        ("Defensa", "Defensa"),
+        ("Resistencia", "Resistencia"),
+        ("Equilibrio", "Equilibrio"),
+    ]
+
+    GENERACIONES_CHOICES = [
+        ("Burst", "Burst"),
+        ("X", "X"),
+        ("Metal Fight", "Metal Fight"),
+        ("Plastic Gen", "Plastic Generation"),
+    ]
+
+    tipos_favoritos = forms.MultipleChoiceField(
+        choices=TIPOS_FAVORITOS_CHOICES,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        label="Tipos Favoritos"
+    )
+
+    generaciones_favoritas = forms.MultipleChoiceField(
+        choices=GENERACIONES_CHOICES,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        label="Generaciones Favoritas"
+    )
+
+    class Meta:
+        model = UserProfile
+        fields = [
+            "avatar",
+            "bio",
+            "localidad",
+            "tipo_blader",
+            "estilo_beyblade",
+            "tipos_favoritos",
+            "generaciones_favoritas",
+            "instagram",
+            "tiktok",
+        ]
+
+        widgets = {
+            "bio": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+            "localidad": forms.TextInput(attrs={"class": "form-control"}),
+            "tipo_blader": forms.Select(attrs={"class": "form-control"}),
+            "estilo_beyblade": forms.Select(attrs={"class": "form-control"}),
+            "instagram": forms.TextInput(attrs={"class": "form-control"}),
+            "tiktok": forms.TextInput(attrs={"class": "form-control"}),
+        }
+
+
+from django import forms
+from .models import Trade
+from Coleccion.models import CollectionItem
+
+class TradeForm(forms.ModelForm):
+    class Meta:
+        model = Trade
+        fields = ["item_ofrecido", "descripcion", "busco_generacion", "busco_tipo", "foto_extra"]
+
+        widgets = {
+            "descripcion": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 3,
+                "placeholder": "Describe detalles del intercambio"
+            }),
+            "busco_generacion": forms.Select(attrs={"class": "form-control"}),
+            "busco_tipo": forms.Select(attrs={"class": "form-control"}),
+            "item_ofrecido": forms.Select(attrs={"class": "form-control"}),
+            "foto_extra": forms.ClearableFileInput(attrs={"class": "form-control"}),
+        }
+
+from django import forms
+from .models import TradeOffer
+
+class TradeOfferForm(forms.ModelForm):
+    class Meta:
+        model = TradeOffer
+        fields = ['mensaje', 'contacto_info']
+        widgets = {
+            'mensaje': forms.Textarea(attrs={
+                'class': 'form-control', 
+                'rows': 3, 
+                'placeholder': 'Ej: Te ofrezco mi Storm Pegasis nuevo...'
+            }),
+            'contacto_info': forms.TextInput(attrs={
+                'class': 'form-control', 
+                'placeholder': '+56 9 1234 5678 o tu@email.com'
+            }),
+        }
+        
 import re
 
 

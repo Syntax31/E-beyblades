@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    :root {
+        --bg-dark: #121214;
+        --card-bg: #1e1e24;
+        --border-color: rgba(255, 255, 255, 0.15);
+        --accent-color: #6c5ce7;
+    }
+
+    /* === REGLA MAESTRA: TEXTO BLANCO === */
+    h1, h2, h3, h4, h5, h6, p, span, div, a, i, li, strong {
+        color: #ffffff !important;
+    }
+
+    /* Reemplazar el gris de "text-muted" con blanco con transparencia */
+    .text-muted, .text-white-50 {
+        color: rgba(255, 255, 255, 0.7) !important;
+    }
+
+    /* Fondo general (opcional si ya lo tienes en base.html) */
+    body {
+        background-color: var(--bg-dark);
+    }
+
+    /* Tarjetas de Competencia */
+    .tournament-card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+        overflow: hidden;
+    }
+
+    .tournament-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        border-color: var(--accent-color);
+    }
+
+    /* Badges personalizados */
+    .badge-custom {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    /* Botones */
+    .btn-outline-light {
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+    .btn-outline-light:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+        border-color: white;
+    }
+
+    /* Icono principal decorativo */
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        background: rgba(108, 92, 231, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .icon-box i {
+        font-size: 1.8rem;
+        color: var(--accent-color) !important;
+    }
+</style>
+
+<div class="container mt-5">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Competencias de {{ tienda.nombre_tienda }}</h2>
+            <p class="text-muted mb-0" style="font-size: 1.1rem;">
+                Torneos activos y próximos eventos
+            </p>
+        </div>
+
+        <a href="{% url 'Store:ver_tienda' tienda.id %}" class="btn btn-outline-light px-4 py-2 rounded-pill">
+            <i class="bi bi-arrow-left me-2"></i> Volver a la tienda
+        </a>
+    </div>
+
+    {% if competencias %}
+        <div class="row g-4">
+            {% for c in competencias %}
+            <div class="col-12">
+                <div class="card tournament-card p-4">
+                    <div class="row align-items-center">
+                        
+                        <div class="col-md-2 text-center text-md-start mb-3 mb-md-0 d-flex flex-column align-items-center align-items-md-start">
+                            <div class="icon-box mb-3">
+                                <i class="bi bi-trophy-fill"></i>
+                            </div>
+                            <div class="small text-muted fw-bold text-uppercase">
+                                <i class="bi bi-calendar-check me-1"></i> Inicio
+                            </div>
+                            <span class="fw-bold">{{ c.fecha_inicio|date:"d M Y" }}</span>
+                        </div>
+
+                        <div class="col-md-7 border-start border-secondary ps-md-4 mb-3 mb-md-0" style="border-color: rgba(255,255,255,0.1) !important;">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <h4 class="mb-0 fw-bold">{{ c.nombre }}</h4>
+                                <span class="badge badge-custom rounded-pill text-uppercase" style="font-size: 0.7rem;">
+                                    {{ c.get_estado_display }}
+                                </span>
+                            </div>
+
+                            <p class="text-muted mb-3">
+                                {{ c.descripcion|truncatewords:20 }}
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-3">
+                                <span class="d-flex align-items-center gap-2 text-muted small">
+                                    <i class="bi bi-people-fill"></i>
+                                    Cupo: {{ c.cupo_maximo }}
+                                </span>
+                                <span class="d-flex align-items-center gap-2 text-muted small">
+                                    <i class="bi bi-tag-fill"></i>
+                                    {% if c.precio_inscripcion > 0 %}
+                                        Inscripción: ${{ c.precio_inscripcion }}
+                                    {% else %}
+                                        <span style="color: #00ff88 !important; font-weight: bold;">GRATIS</span>
+                                    {% endif %}
+                                </span>
+                                <span class="d-flex align-items-center gap-2 text-muted small">
+                                    <i class="bi bi-hourglass-split"></i>
+                                    Fin: {{ c.fecha_fin|date:"d/m/Y" }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 text-end">
+                            <div class="d-grid gap-2">
+                                {% if c.estado == "abierta" %}
+                                <a href="{% url 'Store:participar_competencia' c.id %}" 
+                                class="btn btn-primary w-100" style="background-color:#6c5ce7; border:none;">
+                                <i class="bi bi-controller"></i> Participar
+                                </a>
+                                {% else %}
+                                <button class="btn btn-secondary w-100" disabled>
+                                <i class="bi bi-lock"></i> Inscripciones cerradas
+                                </button>
+                                {% endif %}
+
+                                
+                                <a href="{% url 'Store:competencia_participantes' c.id %}" 
+                                   class="btn btn-outline-light btn-sm">
+                                    <i class="bi bi-people me-2"></i> Ver Jugadores
+                                </a>
+                            </div>
+                            <small class="d-block text-center text-muted mt-2" style="font-size: 0.75rem;">
+                                * Inscripciones abiertas
+                            </small>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="text-center py-5 rounded-4" style="background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1);">
+            
+            <i class="bi bi-emoji-frown text-muted mb-3" style="font-size: 4rem; opacity: 0.5;"></i>
+            <h3 class="fw-bold">No hay torneos activos</h3>
+            <p class="text-muted">
+                Esta tienda aún no ha publicado competencias. <br>
+                Vuelve más tarde para ver nuevos eventos.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

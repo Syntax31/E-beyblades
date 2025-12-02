@@ -3,16 +3,21 @@ import requests
 from django.conf import settings
 
 
+import mercadopago
+import requests
+from django.conf import settings  # <--- ¡NO OLVIDES ESTA IMPORTACIÓN!
+
 def get_base_url():
-    """Detecta si ngrok está activo, si no, usa localhost."""
-    try:
-        tunnels = requests.get("http://127.0.0.1:4040/api/tunnels").json()
-        for t in tunnels.get("tunnels", []):
-            if t["public_url"].startswith("https://"):
-                return t["public_url"]
-    except:
-        pass
-    return "http://127.0.0.1:8000"
+    """
+    Usa la configuración de settings.py para definir la URL base.
+    """
+    if hasattr(settings, 'BASE_URL'):
+        return settings.BASE_URL
+    
+    # Fallback directo a tu IP de EC2 por seguridad
+    return "http://3.140.197.85:8000"
+
+# ... (El resto de la función crear_pago_mp sigue igual) ...
 
 
 def crear_pago_mp(tienda, carrito, checkout_data):

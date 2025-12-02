@@ -35,8 +35,72 @@ from Post.forms import PostForm
 import os
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from Group.forms import EditGroupForm
 
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect
+from .models import UserProfile, StoreProfile
+from .forms import EditUserProfileForm
+
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from .models import UserProfile
+from .forms import EditUserProfileForm
+
+
+@login_required
+def editar_perfil(request):
+
+    profile = request.user.userprofile
+
+    if request.method == "POST":
+        form = EditUserProfileForm(request.POST, request.FILES, instance=profile)
+
+        if form.is_valid():
+            data = form.cleaned_data
+            
+            # JSONFields deben guardarse como listas reales
+            profile.tipos_favoritos = data["tipos_favoritos"]
+            profile.generaciones_favoritas = data["generaciones_favoritas"]
+
+            form.save()
+            profile.save()
+
+            messages.success(request, "Perfil actualizado correctamente.")
+            return redirect("User:editar_perfil")
+    else:
+        form = EditUserProfileForm(
+            instance=profile,
+            initial={
+                "tipos_favoritos": profile.tipos_favoritos,
+                "generaciones_favoritas": profile.generaciones_favoritas,
+            }
+        )
+
+    return render(request, "editar_perfil.html", {
+        "form": form,
+        "profile": profile,
+    })
+
+@login_required
+def ver_ofertas(request, trade_id):
+    # Obtenemos el trade
+    trade = get_object_or_404(Trade, id=trade_id)
+    
+    # SEGURIDAD: Solo el dueño puede ver sus ofertas
+    if trade.usuario != request.user:
+        messages.error(request, "No tienes permiso para ver esto.")
+        return redirect('User:lista_intercambios')
+        
+    # Obtenemos las ofertas relacionadas
+    ofertas = trade.ofertas.all().order_by('-fecha_creacion')
+    
+    return render(request, "ver_ofertas.html", {
+        "trade": trade,
+        "ofertas": ofertas
+    })
 
 def pagina_inicio(request):
     
@@ -81,6 +145,48 @@ from django.contrib.auth import login
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from .models import UserProfile
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from .models import Trade, TradeOffer
+from django.contrib.auth.decorators import login_required
+
+
+@login_required
+def aceptar_oferta(request, oferta_id):
+    oferta = get_object_or_404(TradeOffer, id=oferta_id)
+
+    # Seguridad: solo el dueño del trade puede aceptar
+    if oferta.trade.usuario != request.user:
+        messages.error(request, "No puedes aceptar ofertas de un trade que no es tuyo.")
+        return redirect("User:lista_intercambios")
+
+    # Cambiar estados
+    oferta.trade.estado = "acordado"
+    oferta.trade.save()
+
+    messages.success(request, "¡Oferta aceptada! Contacta al usuario para coordinar el intercambio.")
+    return redirect("User:ver_ofertas", trade_id=oferta.trade.id)
+
+
+
+@login_required
+def rechazar_oferta(request, oferta_id):
+    oferta = get_object_or_404(TradeOffer, id=oferta_id)
+
+    # Solo el dueño del trade puede rechazar ofertas
+    if oferta.trade.usuario != request.user:
+        messages.error(request, "No puedes rechazar esta oferta.")
+        return redirect("User:lista_intercambios")
+
+    # ❌ NO BORRAR trade
+    # trade = oferta.trade  <-- no tocarlo
+
+    oferta.delete()  # Solo borrar la oferta
+ 
+    messages.success(request, "Oferta rechazada correctamente.")
+    return redirect("User:ver_ofertas", trade_id=oferta.trade.id)
+
+
 
 def custom_login(request):
     
@@ -259,16 +365,14 @@ def register(request):
 
 def register_store(request):
     if request.method == "POST":
-        form = RegisterStoreForm(request.POST)
+        form = RegisterStoreForm(request.POST, request.FILES)
 
         if form.is_valid():
             try:
-                # Crear usuario
                 user = form.save(commit=False)
                 user.email = form.cleaned_data["email"]
                 user.save()
 
-                # Crear perfil de tienda
                 StoreProfile.objects.create(
                     user=user,
                     email=form.cleaned_data["email"],
@@ -278,6 +382,7 @@ def register_store(request):
                     direccion=form.cleaned_data["direccion"],
                     telefono=form.cleaned_data["telefono"],
                     sitio_web=form.cleaned_data["sitio_web"],
+                    foto_tienda=form.cleaned_data.get("foto_tienda"),
                 )
 
                 messages.success(request, "¡Tienda registrada correctamente!")
@@ -298,6 +403,7 @@ def register_store(request):
 
 
 
+
 @login_required
 def dashboard(request):
     user = request.user
@@ -308,7 +414,7 @@ def dashboard(request):
         messages.error(request, "No se encontró un perfil asociado.")
         return redirect("User:login")
 
-    # Normalizar valores vacíos (fallbacks)
+    # Normalizar valores vacíos
     if not perfil.estilo_beyblade:
         perfil.estilo_beyblade = "no_definido"
 
@@ -321,12 +427,17 @@ def dashboard(request):
     if perfil.generaciones_favoritas == []:
         perfil.generaciones_favoritas = ["No elegido"]
 
+    # 🔥 Obtener solo colecciones PUBLICAS del usuario
+    colecciones_publicas = user.colecciones.filter(privacidad="publica")
+
     context = {
         "user": user,
         "perfil": perfil,
+        "colecciones_publicas": colecciones_publicas,  # ← ÉSTAS SE USAN EN EL HTML
         "navbar_open": True,
     }
     return render(request, "dashboard.html", context)
+
 
 #dashboard tienda
 from Store.models import Product
@@ -455,112 +566,9 @@ def detalle_orden_usuario(request, order_id):
 
 
 
-# FUNCION DE PERFIL ############
-@login_required
-def dashboardANTIGUO(request):
-    # Obtener el usuario que hizo la solicitud al iniciar sesión
-    user = request.user
-    # Obtener el perfil de usuario asociado
-    user_profile = user.userprofile
 
-    try:
-        # Intenta cargar el nivel de dominio del usuario desde JSON
-        dominions = json.loads(user_profile.nivel_de_dominio)
-    except (json.JSONDecodeError, TypeError):
-        # Si hay un error al cargar JSON, establece un diccionario vacío
-        dominions = {}
 
-    # Publicacion formulario
-    if request.method == 'POST' and 'publicar' in request.POST:
-        post_form = PostForm(request.POST, request.FILES)
 
-        if post_form.is_valid():
-            # Si el formulario de publicación es válido
-            new_post = post_form.save(commit=False)
-            new_post.autor = user
-
-            if 'archivo_adjunto' in request.FILES:
-                archivo_adjunto = request.FILES['archivo_adjunto']
-
-                # Validar la extensión del archivo
-                allowed_extensions = ['.xlsx', '.xls', '.doc', '.docx', '.pdf','.pptx','.mpp']
-                file_extension = os.path.splitext(archivo_adjunto.name)[1]
-
-                if file_extension not in allowed_extensions:
-            # Agrega un mensaje de error al formulario
-                    post_form.add_error('archivo_adjunto', "Tipo de archivo no permitido. Solo se permiten archivos de Excel, Word, PDF, PPTX y project")
-                else:
-                    new_post.nombre_archivo = archivo_adjunto.name
-                    new_post.save()
-                    messages.success(request, 'La publicación se ha subido exitosamente.')
-                    post_form = PostForm()
-            else:
-                pass
-        else:
-            pass  # Hacer algo si el formulario no es válido, como mostrar un mensaje de error
-
-    else:
-        post_form = PostForm()
-
-    # Filtrar las publicaciones del usuario actual
-    posts = Post.objects.filter(autor=user).order_by('-fecha_publicacion')
-
-    # Preparar el contexto para la plantilla
-    context = {
-        'user': user,
-        'dominions': dominions,
-        'post_form': post_form,
-        'posts': posts,
-    }
-
-    # Renderizar la plantilla 'dashboard.html' con el contexto y devolver la respuesta
-    return render(request, 'dashboard.html', context)
-
-from django.shortcuts import get_object_or_404, redirect
-
-from django.contrib import messages
-
-def eliminar_publicacion(request, publicacion_id):
-    # Obtén la publicación que deseas eliminar
-    publicacion = get_object_or_404(Post, id=publicacion_id)
-
-    # Verifica si el usuario actual es el autor de la publicación o tiene permisos adecuados
-    if request.user == publicacion.autor:
-        # Elimina la publicación
-        publicacion.delete()
-
-        # Agrega un mensaje de éxito
-        messages.success(request, 'Publicación eliminada correctamente.')
-
-        # Redirige a la página de perfil o a donde desees después de eliminar
-        return redirect('User:dashboard')  # Reemplaza 'User:perfil' con la URL correcta
-    else:
-        # Maneja el caso en el que el usuario no está autorizado para eliminar la publicación
-        return redirect('User:dashboard')  # Puedes redirigir a la página de perfil o mostrar un mensaje de error
-from django.shortcuts import get_object_or_404, redirect
-from django.contrib import messages
-from PostGroup.models import PostGroup
-
-def eliminar_publicacion_grupo(request, publicacion_id):
-    # Obtén la publicación que deseas eliminar
-    publicacion = get_object_or_404(PostGroup, id=publicacion_id)
-    
-    # Obten el ID del grupo al que pertenece la publicación
-    group_id = publicacion.grupo.id
-
-    # Verifica si el usuario actual es el autor de la publicación o un administrador del grupo
-    if request.user == publicacion.autor or request.user == publicacion.grupo.administrador:
-        # Elimina la publicación
-        publicacion.delete()
-
-        # Agrega un mensaje de éxito
-        messages.success(request, 'Publicación eliminada correctamente.')
-
-        # Redirige al grupo desde el que se eliminó la publicación
-        return redirect('User:group_detail', group_id=group_id)
-    else:
-        # Maneja el caso en el que el usuario no está autorizado para eliminar la publicación
-        return redirect('User:dashboard')   # Puedes redirigir a la página de perfil o mostrar un mensaje de error
 
 
 # Logout cutomizado con contrib.auth 
@@ -665,230 +673,157 @@ def password_reset_complete(request):
    
     return render(request, 'recover_complete.html')
 
-# Vistas de Creacion de grupo
-
-from django.shortcuts import render, redirect
-from Group.forms import GroupCreationForm
-from Group.models import Group
-
-
-# CREACION DE GRUPOS
-
-def create_group(request):
-    if request.method == 'POST':
-        form = GroupCreationForm(request.POST)
-        if form.is_valid():
-            group = form.save(commit=False)
-            group.administrador = request.user  # Asignar el administrador del grupo
-            group.save()
-            form.save_m2m()  # Guardar los miembros del grupo
-            return redirect('Group:group_detail', group_id=group.pk)  # Redirigir a la página de detalles del grupo
-    else:
-        form = GroupCreationForm()
-
-    return render(request, 'create_group.html', {'form': form})
-
-# PERFIL DEL
 from django.shortcuts import render, get_object_or_404
-from PostGroup.models import PostGroup
-from PostGroup.forms import PostGroupForm
+from django.contrib.auth.models import User
+from Coleccion.models import Collection
+from User.models import UserProfile
 
+def buscar_usuario(request):
+    q = request.GET.get("q", "").strip()
 
+    resultados = []
+    if q:
+        resultados = User.objects.filter(username__icontains=q)
 
-def group_detail(request, group_id):
-    group = get_object_or_404(Group, pk=group_id)
+    return render(request, "buscar_usuario.html", {
+        "q": q,
+        "resultados": resultados
+    })
     
-    # Obtén las publicaciones del grupo
-    posts = PostGroup.objects.filter(grupo=group)
-    
-    if request.method == 'POST' and 'publicar' in request.POST:
-        post_form = PostGroupForm(request.POST, request.FILES)
-        
-        if post_form.is_valid():
-            new_post = post_form.save(commit=False)
-            new_post.autor = request.user
-            new_post.grupo = group  # Actualiza el campo de grupo
-            new_post.save()
-            messages.success(request, 'La publicación se ha subido exitosamente.')
-            post_form = PostGroupForm()
-    
-    else:
-        post_form = PostGroupForm()
-    
-    return render(request, 'group_detail.html', {'group': group, 'post_form': post_form, 'posts': posts})
-
-
-
-# ADMINISTRACION DE GRUPOS 
-
+# exchange/views.py
 from django.shortcuts import render, redirect
-from Group.models import Group
-from django.db.models import Q
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from .forms import TradeForm
 
-
+# exchange/views.py
 from django.shortcuts import render, redirect
-from Group.models import Group, GroupInvitation
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from .forms import TradeForm
+from Coleccion.models import CollectionItem
 
-def administrar_grupos(request):
-    # Obtener grupos que el usuario administra
-    grupos_administrados = Group.objects.filter(administrador=request.user)
+@login_required
+def publicar_intercambio(request):
 
-    # Obtener grupos a los que el usuario pertenece y no administra
-    grupos_pertenecientes = Group.objects.filter(miembros=request.user).exclude(administrador=request.user)
+    # Items que pertenecen a colecciones del usuario
+    items_usuario = CollectionItem.objects.filter(coleccion__owner=request.user)
 
-    # Obtener las invitaciones pendientes del usuario
-    invitations = GroupInvitation.objects.filter(nombre_de_usuario=request.user, accepted=False)
+    if request.method == "POST":
+        form = TradeForm(request.POST, request.FILES)
+        form.fields["item_ofrecido"].queryset = items_usuario
 
-    if request.method == 'POST':
-        buscar_grupo = request.POST.get('buscar_grupo', None)
-        if buscar_grupo:
-            # Realizar la búsqueda de grupos por nombre
-            grupos_encontrados = Group.objects.filter(nombre__icontains=buscar_grupo)
-        else:
-            grupos_encontrados = None
+        if form.is_valid():
+            trade = form.save(commit=False)
+            trade.usuario = request.user
+            trade.save()
+
+            messages.success(request, "Intercambio publicado correctamente 🎉")
+            return redirect("Exchange:lista_intercambios")
+
     else:
-        grupos_encontrados = None
+        form = TradeForm()
+        form.fields["item_ofrecido"].queryset = items_usuario
 
-    return render(request, 'administrar_grupos.html', {
-        'grupos_administrados': grupos_administrados,
-        'grupos_pertenecientes': grupos_pertenecientes,
-        'grupos_encontrados': grupos_encontrados,
-        'invitations': invitations,  # Agrega las invitaciones pendientes al contexto
+    return render(request, "publicar_intercambio.html", {"form": form})
+from .models import Trade
+
+
+from django.db.models import Count # <--- IMPORTANTE: Importar Count
+
+# 1. ACTUALIZA ESTA VISTA EXISTENTE
+from .forms import TradeForm, TradeOfferForm
+from django.db.models import Count
+
+@login_required
+def lista_intercambios(request):
+    trades = Trade.objects.filter(estado="abierto").annotate(
+        num_ofertas=Count('ofertas')
+    ).order_by("-fecha")
+
+    # 👉 Formulario correcto para el modal de crear intercambio
+    form = TradeForm()
+
+    # Limitamos el queryset para que solo aparezcan items del usuario
+    form.fields["item_ofrecido"].queryset = CollectionItem.objects.filter(
+        coleccion__owner=request.user
+    )
+
+    return render(request, "lista_intercambios.html", {
+        "trades": trades,
+        "form": form  # <<--- EL FORM REAL
     })
 
 
-# Invitaciones
-
-from django import forms
-from Group.models import GroupInvitation
-from Group.forms import GroupInvitationForm
 
 
 from django.shortcuts import render, redirect, get_object_or_404
-from Group.models import Group
-from Group.forms import GroupInvitationForm
-
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect, render
-from django.contrib.auth.models import User
-from Group.models import Group, GroupInvitation
-
-from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect, render
-from django.contrib.auth.models import User
-from Group.models import Group, GroupInvitation
-
-def enviar_invitacion_grupo(request, group_id):
-    group = get_object_or_404(Group, pk=group_id)
-
-    if request.method == 'POST':
-        form = GroupInvitationForm(request.POST)
-        if form.is_valid():
-            nombre_usuario = form.cleaned_data['nombre_de_usuario']
-            try:
-                user_to_invite = User.objects.get(username=nombre_usuario)
-
-                if user_to_invite in group.miembros.all():
-                    messages.error(request, 'El usuario ya es miembro del grupo.', extra_tags='alert-danger')
-                else:
-                    if user_to_invite == group.administrador:
-                        messages.error(request, 'No puedes invitarte a ti mismo, ya eres el administrador del grupo.', extra_tags='alert-danger')
-                    else:
-                        existing_invitation = GroupInvitation.objects.filter(
-                            group=group, nombre_de_usuario=nombre_usuario, accepted=False
-                        )
-                        if existing_invitation.exists():
-                            messages.error(request, 'Ya existe una invitación pendiente para este usuario en el grupo.', extra_tags='alert-danger')
-                        else:
-                            invitation = form.save(commit=False)
-                            invitation.group = group
-                            invitation.sender = request.user
-                            invitation.nombre_de_usuario = user_to_invite
-                            invitation.save()
-                            messages.success(request, 'Invitación enviada correctamente.')
-
-                return redirect('User:group_detail', group_id)
-            except User.DoesNotExist:
-                form.add_error('nombre_de_usuario', 'Usuario no encontrado')
-
-    else:
-        form = GroupInvitationForm()
-
-    return render(request, 'enviar_invitacion_grupo.html', {'form': form, 'group': group})
-
-
-
-
-from django.contrib import messages
-
-def aceptar_invitacion(request, invitation_id):
-    invitation = get_object_or_404(GroupInvitation, pk=invitation_id)
-    group = invitation.group
-
-    # Agregar al usuario al grupo
-    group.miembros.add(request.user)
-    invitation.accepted = True
-    invitation.save()
-
-    # Agregar un mensaje de éxito con el nombre del grupo
-    messages.success(request, f'Te has unido al grupo "{group.nombre}" correctamente.')
-
-    return redirect('User:group_detail', group_id=group.id)
-
-
-
-def rechazar_invitacion(request, invitation_id):
-    invitation = get_object_or_404(GroupInvitation, pk=invitation_id)
-    invitation.delete()  # Elimina la invitación de la base de datos
-    messages.success(request, 'Invitación rechazada correctamente.')  # Agrega un mensaje de éxito
-    return redirect('User:administrar_grupos')  # Redirige al usuario a donde prefieras
-
-def abandonar_grupo(request, group_id):
-    # Obtén el grupo al que el usuario desea salir
-    group = get_object_or_404(Group, pk=group_id)
-
-    # Verifica si el usuario es un miembro del grupo
-    if request.user in group.miembros.all():
-        # Quita al usuario del grupo
-        group.miembros.remove(request.user)
-        messages.success(request, f'Te has retirado del grupo "{group.nombre}" correctamente.')
-    else:
-        messages.error(request, 'No eres miembro de este grupo.')
-
-    return redirect('User:administrar_grupos')
-
-def group_members(request, group_id):
-    group = get_object_or_404(Group, id=group_id)
-    members = group.miembros.all()
-    return render(request, 'group_members.html', {'group': group, 'members': members})
-
+from .models import Trade
+from .forms import TradeOfferForm
 
 @login_required
-def eliminar_miembro(request, group_id, member_id):
-    group = Group.objects.get(id=group_id)
-    member = group.miembros.get(id=member_id)
+def contactar_trade(request, trade_id):
+    trade = get_object_or_404(Trade, id=trade_id)
     
-    if request.user == group.administrador:
-        # Verificar que el usuario actual sea el administrador del grupo
-        group.miembros.remove(member)
-        return redirect('User:group_members', group_id=group_id)
-    else:
-        # Manejar el caso en el que el usuario no esté autorizado para eliminar al miembro
-        return redirect('User:dashboard')
-
+    if request.method == 'POST':
+        form = TradeOfferForm(request.POST)
+        if form.is_valid():
+            oferta = form.save(commit=False)
+            oferta.trade = trade
+            oferta.interesado = request.user
+            oferta.save()
+            
+            # Cambiamos estado del trade a "pendiente" si quieres indicar actividad
+            # trade.estado = 'pendiente'
+            # trade.save()
+            
+            messages.success(request, f"¡Tu oferta ha sido enviada a {trade.usuario.username}!")
+            return redirect('User:lista_intercambios')
+    
+    return redirect('User:lista_intercambios')
 
 @login_required
-def editar_grupo(request, group_id):
-    group = Group.objects.get(id=group_id)
+def crear_intercambio(request):
 
-    if request.method == 'POST':
-        form = EditGroupForm(request.POST, instance=group)
+    if request.method == "POST":
+        form = TradeForm(request.POST, request.FILES)
+
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Grupo actualizado correctamente.')
-            return redirect('User:group_detail', group_id=group.id)
-    else:
-        form = EditGroupForm(instance=group)
+            trade = form.save(commit=False)
+            trade.usuario = request.user
+            trade.estado = "abierto"
+            trade.save()
 
-    return render(request, 'editar_grupo.html', {'form': form})
+            messages.success(request, "Intercambio publicado correctamente.")
+            return redirect("User:lista_intercambios")
 
+        else:
+            messages.error(request, "Corrige los errores del formulario.")
+
+    return redirect("User:lista_intercambios")
+
+
+
+from django.shortcuts import render, get_object_or_404
+from django.db.models import Count # Importante importar esto
+from .models import UserProfile # Asegúrate de importar tus modelos
+
+def perfil_publico(request, username):
+    usuario = get_object_or_404(User, username=username)
+    
+    try:
+        perfil = usuario.userprofile
+    except UserProfile.DoesNotExist:
+        perfil = None
+
+    # Colecciones públicas + Conteo de items (Count)
+    colecciones_publicas = usuario.colecciones.filter(privacidad="publica").annotate(
+        total_items=Count('items')
+    )
+
+    return render(request, "perfil_publico.html", {
+        "usuario": usuario,
+        "perfil": perfil,
+        "colecciones": colecciones_publicas
+    })

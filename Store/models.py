@@ -76,3 +76,57 @@ class Product(models.Model):
     def __str__(self):
         return f"{self.nombre} ({self.tienda.nombre_tienda})"
 
+from django.db import models
+from django.conf import settings
+
+class Competencia(models.Model):
+    tienda = models.ForeignKey(
+        "User.StoreProfile",
+        on_delete=models.CASCADE,
+        related_name="competencias"
+    )
+
+    nombre = models.CharField(max_length=200)
+    descripcion = models.TextField(blank=True)
+    fecha_inicio = models.DateField()
+    fecha_fin = models.DateField()
+    cupo_maximo = models.PositiveIntegerField(default=0)
+    precio_inscripcion = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    estado = models.CharField(
+        max_length=20,
+        choices=[
+            ("pendiente", "Pendiente"),
+            ("abierta", "Inscripciones Abiertas"),
+            ("cerrada", "Inscripciones Cerradas"),
+            ("finalizada", "Finalizada"),
+        ],
+        default="pendiente"
+    )
+    creada_en = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.nombre
+
+# Store/models.py
+from django.db import models
+from User.models import UserProfile
+from django.utils import timezone
+
+class Participacion(models.Model):
+    competencia = models.ForeignKey(
+        "Store.Competencia",
+        on_delete=models.CASCADE,
+        related_name="participaciones"
+    )
+    usuario = models.ForeignKey(
+        UserProfile,
+        on_delete=models.CASCADE,
+        related_name="participaciones"
+    )
+    fecha = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        unique_together = ("competencia", "usuario")
+
+    def __str__(self):
+        return f"{self.usuario.user.username} en {self.competencia.nombre}"

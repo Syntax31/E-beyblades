@@ -121,17 +121,27 @@
         <!-- ESPACIADOR PARA CENTRAR LOGO -->
         <div style="width:40px;"></div>
         <!-- CARRITO A LA DERECHA -->
-        <a href="{% url 'ShoppingCart:ver_carrito' %}" 
-        class="position-relative ms-auto me-2">
+        {% if user.is_authenticated and user.userprofile %}
 
-            <i class="bi bi-cart3" style="font-size: 24px; color: #c7aaff;"></i>
+            <!-- CARRITO SOLO PARA USUARIOS NORMALES -->
+            <a href="{% url 'ShoppingCart:ver_carrito' %}" 
+            class="position-relative ms-auto me-2">
 
-            {% if user.is_authenticated and user.cart.total_items > 0 %}
-                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle p-1">
-                    {{ user.cart.total_items }}
-                </span>
-            {% endif %}
-        </a>
+                <i class="bi bi-cart3" style="font-size: 24px; color: #c7aaff;"></i>
+
+                {% if user.cart.total_items > 0 %}
+                    <span class="badge bg-danger position-absolute top-0 start-100 translate-middle p-1">
+                        {{ user.cart.total_items }}
+                    </span>
+                {% endif %}
+            </a>
+
+        {% else %}
+            <!-- Si NO es usuario, dejamos espacio para que no se desconfigure -->
+            <div class="ms-auto me-2" style="width:30px;"></div>
+        {% endif %}
+
+
 
 
     </nav>
@@ -148,10 +158,18 @@
                 <a href="{% url 'Store:productos_list' %}" style="margin-top:100px">
                     <i class="bi bi-list"></i> Mis Productos
                 </a>
+               
+                
 
                 <a href="{% url 'User:dashboard_tienda' %}">
                     <i class="bi bi-shop"></i> Panel de Tienda
                 </a>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'Store:gestionar_competencias' %}">
+                        <i class="bi bi-trophy-fill"></i> Competencias
+                    </a>
+                </li>
+
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'ShoppingCart:ordenes_tienda' %}">Órdenes</a>
                 </li>
@@ -185,12 +203,24 @@
                     <i class="bi bi-person-circle"></i> Mi Perfil
                 </a>
 
-                <a href="{% url 'User:register' %}">
+                <a href="{% url 'User:editar_perfil' %}">
                     <i class="bi bi-pencil-square"></i> Editar Perfil
                 </a>
+               
+                <li class="nav-item">
+                <a href="{% url 'User:buscar_usuario' %}" 
+                    class="nav-link">
+                        <i class="bi bi-search"></i> Buscar Usuario
+                </a>                
+            </li>
+                
+
+
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'User:mis_ordenes' %}">Mis órdenes</a>
                 </li>
+                
+
 
 
                 <a href="{% url 'Store:mercado' %}">
@@ -198,13 +228,14 @@
                 </a>
 
 
-                <a href="#">
-                    <i class="bi bi-people"></i> Equipos / Clanes (Pronto)
-                </a>
+               <li class="nav-item">
+                    <a class="nav-link" href="{% url 'User:lista_intercambios' %}">
+                        <i class="bi bi-arrow-left-right"></i> Intercambios
+                    </a>
+                </li>
 
-                <a href="#">
-                    <i class="bi bi-trophy"></i> Torneos (Pronto)
-                </a>
+
+             
 
                 <a href="{% url 'User:logout' %}">
                     <i class="bi bi-door-open"></i> Cerrar sesión

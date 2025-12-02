@@ -9,6 +9,73 @@ from .models import ShoppingCart, CartItem
 
 from django.contrib import messages
 
+from django.db.models import Q
+from django.utils import timezone
+from MarketplaceAdmin.models import AdminUser
+
+def admin_historial_reclamos(request):
+
+    # -----------------------------
+    # Validación de sesión admin
+    # -----------------------------
+    admin_id = request.session.get("admin_id")
+    if not admin_id:
+        return redirect("MarketplaceAdmin:login")
+
+    admin_user = AdminUser.objects.filter(id=admin_id).first()
+    if not admin_user:
+        return redirect("MarketplaceAdmin:login")
+
+    # -----------------------------
+    # Base queryset
+    # -----------------------------
+    reclamos = Dispute.objects.select_related("order", "creado_por").order_by("-fecha_creacion")
+
+    # -----------------------------
+    # Búsqueda (ID orden o usuario)
+    # -----------------------------
+    q = request.GET.get("q")
+    if q:
+        reclamos = reclamos.filter(
+            Q(id__icontains=q) |
+            Q(order__id__icontains=q) |
+            Q(creado_por__username__icontains=q)
+        )
+
+    # -----------------------------
+    # Filtrar por estado
+    # -----------------------------
+    estado = request.GET.get("estado")
+    if estado and estado != "todos":
+        reclamos = reclamos.filter(estado=estado)
+
+    # -----------------------------
+    # Filtrar por fecha
+    # -----------------------------
+    filtro_fecha = request.GET.get("fecha")
+    hoy = timezone.now().date()
+
+    if filtro_fecha == "hoy":
+        reclamos = reclamos.filter(fecha_creacion__date=hoy)
+    elif filtro_fecha == "ultimos7":
+        reclamos = reclamos.filter(fecha_creacion__gte=timezone.now()-timezone.timedelta(days=7))
+    elif filtro_fecha == "mes":
+        reclamos = reclamos.filter(
+            fecha_creacion__year=hoy.year,
+            fecha_creacion__month=hoy.month
+        )
+
+    # -----------------------------
+    # Render
+    # -----------------------------
+    return render(request, "admin_historial_reclamos.html", {
+        "admin": admin_user,
+        "reclamos": reclamos,
+        "q": q,
+        "estado": estado,
+        "filtro_fecha": filtro_fecha,
+    })
+
 @login_required
 @login_required
 def add_to_cart(request, producto_id):

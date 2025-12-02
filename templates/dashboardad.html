@@ -3,103 +3,141 @@
 
 {% block content %}
 <style>
+  /* === ESTILOS VISUALES (MODO OSCURO PURO) === */
   :root{
     --bg:#06060a;
     --card:#0f0f13;
     --muted:#bfc7d6;
-    --accent1:#6c2bd9;
-    --accent2:#ff6ec7;
-    --glass-2: rgba(255,255,255,0.02);
-    --radius: 12px;
+    --accent1:#6c2bd9; /* Morado */
+    --accent2:#ff6ec7; /* Rosa */
+    --success:#00ff88; /* Verde Neón */
+    --warning:#ffb700; /* Amarillo */
+    --danger:#ff3333;  /* Rojo */
   }
 
-  body { background: linear-gradient(180deg,#04040a 0%, #0a0a0a 100%); color:#ffffff; }
-  .admin-wrap { padding: 36px 12px; max-width:1200px; margin:0 auto; color:#fff; }
+  /* Forzar textos blancos para legibilidad general */
+  h1, h2, h3, h4, h5, h6, p, span, div, a, label, strong, b, i { color: #ffffff; }
+  .text-muted { color: rgba(255,255,255,0.6) !important; }
 
+  body { background: linear-gradient(180deg,#04040a 0%, #0a0a0a 100%); min-height: 100vh; }
+  .admin-wrap { padding: 30px 15px; max-width:1400px; margin:0 auto; }
+
+  /* CABECERA (HERO) */
   .admin-hero{
     background: linear-gradient(90deg,var(--accent1),var(--accent2));
-    border-radius: 14px;
-    padding: 18px;
-    color:#fff;
-    display:flex;
-    gap:12px;
-    align-items:center;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    box-shadow: 0 12px 30px rgba(108,43,217,0.12);
+    border-radius: 16px;
+    padding: 24px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 15px;
+    box-shadow: 0 10px 40px rgba(108,43,217,0.2);
+    margin-bottom: 30px;
+  }
+  .search-input {
+    background:rgba(0,0,0,0.2); 
+    border:1px solid rgba(255,255,255,0.2); 
+    color:white !important; padding:12px 20px; border-radius:10px; outline:none; width: 300px;
+    backdrop-filter: blur(5px);
+  }
+  .search-input::placeholder { color: rgba(255,255,255,0.7); }
+
+  /* --- ESTILOS ESPECÍFICOS PARA LOS BOTONES DEL HEADER (CORREGIDOS) --- */
+  .btn-ghost, .btn-primary-soft {
+      text-decoration: none !important; /* Sin subrayado */
+      color: #000000 !important; /* Texto NEGRO */
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+      /* Para que el negro se lea, ponemos fondos claros */
+      background: rgba(255,255,255,0.9); 
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
   }
 
-  .metrics-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:18px; }
-  @media(max-width:900px){ .metrics-grid{ grid-template-columns:repeat(2,1fr);} }
-  @media(max-width:520px){ .metrics-grid{ grid-template-columns:1fr;} }
+  .btn-ghost:hover, .btn-primary-soft:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      color: #000000 !important;
+  }
+  
+  /* Iconos dentro de estos botones también negros */
+  .btn-ghost i, .btn-primary-soft i {
+      color: #000000 !important;
+  }
 
+  /* TARJETAS DE MÉTRICAS */
+  .metrics-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; margin-bottom:30px; }
   .metric {
-    background: linear-gradient(180deg,var(--card), #0b0b0f);
-    border-radius: 10px;
-    padding:14px;
-    border: 1px solid rgba(255,255,255,0.03);
+    background: #0f0f13; border-radius: 16px; padding:24px; border: 1px solid rgba(255,255,255,0.08);
+    position: relative; overflow: hidden;
   }
-  .metric .label { color: var(--muted); font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; }
-  .metric .value { font-size:1.6rem; font-weight:800; margin-top:6px; color:var(--accent1); }
+  .metric::after {
+      content: ""; position: absolute; top:0; left:0; width:4px; height:100%;
+      background: var(--accent1);
+  }
+  .metric:nth-child(2)::after { background: var(--accent2); }
+  .metric:nth-child(3)::after { background: var(--success); }
+  
+  .metric .label { color: rgba(255,255,255,0.5) !important; font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; font-weight: 700; margin-bottom: 8px; display: block; }
+  .metric .value { font-size:2rem; font-weight:800; letter-spacing: -1px; }
 
-  .panel { margin-top:20px; display:grid; grid-template-columns: 1fr 380px; gap:18px; }
-  @media(max-width:1100px){ .panel{ grid-template-columns:1fr; } }
+  /* ESTRUCTURA PRINCIPAL */
+  .main-layout { display:grid; grid-template-columns: 2fr 1fr; gap:25px; }
+  @media(max-width:1100px){ .main-layout{ grid-template-columns:1fr; } }
 
   .card {
-    background: linear-gradient(180deg,var(--card), var(--glass-2));
-    border-radius: 12px;
-    padding:14px;
-    border:1px solid rgba(255,255,255,0.03);
-    color:#fff;
+    background: #0f0f13; border-radius: 16px; padding:24px;
+    border:1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
   }
 
-  .list-header {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-    margin-bottom:12px;
-    flex-wrap:wrap;
-  }
-  .list-title { font-size:1.05rem; font-weight:700; }
-  .list-sub { color:var(--muted); font-size:0.9rem; }
-
-  .stores-list { display:flex; flex-direction:column; gap:10px; margin-top:6px; }
+  /* LISTA DE TIENDAS */
   .store-row {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:12px;
-    border-radius:10px;
-    background: linear-gradient(90deg, rgba(255,255,255,0.01), transparent);
-    border:1px solid rgba(255,255,255,0.02);
-    transition: transform .12s ease, box-shadow .12s ease;
+    display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px;
+    border-radius:12px; background: rgba(255,255,255,0.03); 
+    border:1px solid rgba(255,255,255,0.03); margin-bottom: 12px;
+    transition: 0.2s;
   }
-  .store-row:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0,0,0,0.6); }
-
-  .store-meta { display:flex; gap:12px; align-items:center; color:#fff; }
-  .store-avatar { width:52px; height:52px; border-radius:10px; background:linear-gradient(90deg,#1b1b1f,#0d0d11); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:1.1rem; }
-
-  .actions-row { display:flex; gap:8px; align-items:center; }
-
-  .btn-primary-soft {
-    background: linear-gradient(90deg,var(--accent1),var(--accent2));
-    color:#fff; padding:8px 12px; border-radius:10px; border:none; font-weight:600;
-    box-shadow: 0 8px 20px rgba(108,43,217,0.12);
-  }
-  .btn-ghost {
-    background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted); padding:8px 10px; border-radius:8px;
+  .store-row:hover { background: rgba(255,255,255,0.06); transform: translateY(-2px); }
+  
+  .store-avatar { 
+    width:48px; height:48px; border-radius:12px; 
+    background: linear-gradient(135deg, var(--accent1), #4a148c);
+    display:flex; align-items:center; justify-content:center; 
+    color: white !important; font-weight:800; font-size:1.2rem;
   }
 
-  .right-panel { display:flex; flex-direction:column; gap:12px; }
+  /* BOTONES DE ACCIÓN (TABLA) */
+  .btn-action {
+      width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.05); color: white !important; transition: 0.2s; text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.05);
+  }
+  .btn-action:hover { background: white; color: black !important; }
+  .btn-action.primary { background: var(--accent1); border-color: var(--accent1); }
+  .btn-action.primary:hover { background: var(--accent2); border-color: var(--accent2); color: white !important; }
 
-  .small-muted { color:var(--muted); font-size:0.88rem; }
+  /* FEED DE ACTIVIDAD CON SCROLL */
+  .feed-scroll-box {
+      max-height: 450px; /* Altura para el scroll */
+      overflow-y: auto;
+      padding-right: 10px;
+  }
+  /* Scrollbar personalizado */
+  .feed-scroll-box::-webkit-scrollbar { width: 6px; }
+  .feed-scroll-box::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+  .feed-scroll-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
 
-  .list-header > .controls { margin-left:auto; display:flex; gap:8px; align-items:center; }
-  @media(max-width:720px){
-    .list-header { align-items:flex-start; }
-    .list-header > .controls { width:100%; justify-content:flex-start; margin-top:8px; }
+  .feed-item { display: flex; gap: 15px; padding-bottom: 25px; position: relative; }
+  .feed-line { position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: rgba(255,255,255,0.05); }
+  .feed-item:last-child .feed-line { display: none; }
+  
+  .feed-icon {
+    width: 40px; height: 40px; border-radius: 50%; background: #0f0f13; 
+    border: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; 
+    z-index: 2; font-size: 1rem; flex-shrink: 0;
   }
 </style>
 
@@ -107,190 +145,244 @@
 
   <div class="admin-hero">
     <div>
-      <div class="title"><i class="bi bi-speedometer2"></i> Panel Marketplace — Administración</div>
-      <div class="small-muted" style="margin-top:6px;">Visión general — Última actualización: {{ now }}</div>
+      <h2 style="margin:0; font-weight: 800; font-size: 1.8rem;"><i class="bi bi-speedometer2 me-2"></i>Dashboard Master</h2>
+      <div style="opacity:0.8; margin-top:5px;">Panel de Control Administrativo</div>
     </div>
+    
+    <form method="get">
+        <input name="q" class="search-input" placeholder="Buscar ID, tienda, usuario..." value="{{ request.GET.q|default:'' }}">
+    </form>
 
-    <div style="display:flex; gap:8px; align-items:center;">
-      <form method="get" class="d-flex" style="gap:8px;">
-        <input name="q" placeholder="Buscar tienda / usuario..." value="{{ request.GET.q|default:'' }}" style="background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff; padding:8px 10px; border-radius:8px;">
-        <button type="submit" class="btn-ghost"><i class="bi bi-search"></i></button>
-      </form>
+    <a href="{% url 'MarketplaceAdmin:historial_pagos' %}" class="btn-ghost" title="Historial de pagos">
+        <i class="bi bi-journal-text"></i> Historial de Pagos
+    </a>
+    <a href="{% url 'MarketplaceAdmin:gestionar_reportes' %}" 
+      class="btn-primary-soft" 
+      title="Revisar reportes de órdenes">
+      <i class="bi bi-flag-fill" ></i> Gestionar reportes
+    </a>
+    <a href="{% url 'MarketplaceAdmin:historial_reclamos' %}"
+      class="btn-ghost"
+      title="Historial de Reclamos"
+      style="display:inline-flex; align-items:center; gap:6px;">
+        <i class="bi bi-flag-fill"></i>
+        Historial de Reclamos
+    </a>
+
+    
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric">
+      <span class="label">Ingresos Totales</span>
+      <div class="value">{{ total_ventas }}</div>
+    </div>
+    <div class="metric">
+      <span class="label">Saldo Retenido</span>
+      <div class="value" style="color: var(--accent2) !important;">{{ saldo_retenido }}</div>
+    </div>
+    <div class="metric">
+      <span class="label">Saldo Liberado</span>
+      <div class="value" style="color: var(--success) !important;">{{ saldo_pagado }}</div>
+    </div>
+    <div class="metric">
+      <span class="label">Tiendas Activas</span>
+      <div class="value">{{ tiendas|length }}</div>
     </div>
   </div>
 
-  <div class="metrics-grid" aria-hidden="true">
-    <div class="metric card">
-      <div class="label"><i class="bi bi-cart-check"></i> Órdenes Totales</div>
-      <div class="value">${{ total_ordenes }}</div>
-      <div class="small-muted">Órdenes registradas</div>
-    </div>
-
-    <div class="metric card">
-      <div class="label"><i class="bi bi-cash-stack"></i> Ventas Totales</div>
-      <div class="value">${{ total_ventas|floatformat:2 }}</div>
-      <div class="small-muted">Ingresos brutos</div>
-    </div>
-
-    <div class="metric card">
-      <div class="label"><i class="bi bi-lock"></i> Saldo Retenido</div>
-      <div class="value">${{ saldo_retenido|floatformat:2 }}</div>
-      <div class="small-muted">Fondos en espera</div>
-    </div>
-
-    <div class="metric card">
-      <div class="label"><i class="bi bi-check-circle"></i> Saldo Pagado</div>
-      <div class="value">${{ saldo_pagado|floatformat:2 }}</div>
-      <div class="small-muted">Total pagado a tiendas</div>
-    </div>
-  </div>
-
-  <div class="panel">
-
-    <div>
-      <div class="card">
-        <div class="list-header">
-          <div>
-            <div class="list-title">Tiendas registradas</div>
-            <div class="list-sub small-muted">Total: <strong>{{ tiendas|length }}</strong></div>
-          </div>
-
-          <div class="controls">
-         
-                <!-- Historial de pagos -->
-            <a href="{% url 'MarketplaceAdmin:historial_pagos' %}" 
-              class="btn-ghost" title="Historial de pagos">
-              <i class="bi bi-journal-text"></i>
-            </a>
-
-            <!-- Gestión de reportes / disputas -->
-            <a href="{% url 'MarketplaceAdmin:gestionar_reportes' %}" 
-              class="btn-primary-soft" 
-              title="Revisar reportes de órdenes">
-                <i class="bi bi-flag-fill"></i> Gestionar reportes
-            </a>
-
-            <!-- Bloquear tienda -->
-            <button class="btn-ghost" onclick="promptBlock()" title="Bloquear tienda">
-                <i class="bi bi-shield-lock"></i>
-            </button>
-          </div>
+  <div class="main-layout">
+    
+    <div style="display:flex; flex-direction:column; gap:25px;">
+        
+        <div class="card">
+            <h5 class="fw-bold mb-4">Tendencia de Ingresos</h5>
+            <div style="height: 320px; width: 100%; position: relative;">
+                <canvas id="salesChart"></canvas>
+            </div>
         </div>
 
-        <div class="stores-list" role="list">
-          {% for t in tiendas %}
-          <div class="store-row" role="listitem" aria-label="Tienda {{ t.nombre_tienda }}">
-            <div class="store-meta">
-              <div class="store-avatar">{{ t.nombre_tienda|slice:":1" }}</div>
-              <div>
-                <strong style="display:block; color:#fff;">{{ t.nombre_tienda }}</strong>
-                <div class="small-muted">{{ t.descripcion|default:"Sin descripción" }}</div>
-                <div class="small-muted" style="margin-top:6px;">
-                  {% if t.user %}
-                    {{ t.user.username }}
-                  {% else %}
-                    &mdash;
-                  {% endif %}
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; mb-4">
+                <h5 class="fw-bold m-0">Ranking de Tiendas</h5>
+                <span class="badge bg-secondary">{{ tiendas|length }} Total</span>
+            </div>
+            <br>
+            
+            {% for t in tiendas %}
+            <div class="store-row">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <div class="store-avatar">{{ t.nombre_tienda|slice:":1" }}</div>
+                    <div>
+                        <div class="fw-bold" style="font-size:1.1rem;">{{ t.nombre_tienda }}</div>
+                        <div class="small text-muted">{{ t.user.email }}</div>
+                    </div>
                 </div>
-              </div>
-            </div>
 
-            <div class="actions-row">
-              <div style="text-align:right; margin-right:6px;">
-                <div style="font-weight:700; color:var(--accent1);">${{ t.saldo_pendiente|floatformat:2 }}</div>
-                <div class="small-muted">Retenido</div>
-              </div>
+                <div class="text-end px-3">
+                    <div class="fw-bold" style="font-size:1.1rem;">{{ t.saldo_pendiente }}</div>
+                    <div class="small text-muted" style="font-size:0.75rem;">PENDIENTE</div>
+                </div>
 
-              <a href="{% url 'MarketplaceAdmin:ver_tienda_admin' t.id %}" class="btn-ghost" title="Ver tienda"><i class="bi bi-eye"></i></a>
-              <a href="{% url 'MarketplaceAdmin:liberar_fondos' t.id %}" class="btn-primary-soft" title="Liberar fondos"><i class="bi bi-cash-stack"></i></a>
-
-              <form method="post" action="{% url 'MarketplaceAdmin:dashboard' %}" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" name="block_tienda" value="{{ t.id }}" class="btn-ghost" title="Bloquear tienda"><i class="bi bi-slash-circle"></i></button>
-              </form>
+                <div style="display:flex; gap: 8px;">
+                    <a href="{% url 'MarketplaceAdmin:admin_pagos_pendientes' %}?tienda_id={{ t.id }}" 
+                       class="btn-action primary" title="Gestionar Pagos">
+                        <i class="bi bi-wallet2"></i>
+                    </a>
+                    <a href="{% url 'MarketplaceAdmin:ver_tienda_admin' t.id %}" 
+                       class="btn-action" title="Ver Perfil">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                </div>
             </div>
-          </div>
-          {% empty %}
-          <div class="store-row">
-            <div class="store-meta">
-              <div class="store-avatar">—</div>
-              <div><strong>No hay tiendas</strong><div class="small-muted">Todavía no se registraron tiendas.</div></div>
-            </div>
-          </div>
-          {% endfor %}
+            {% empty %}
+            <div class="text-center py-5 text-muted">No se encontraron tiendas.</div>
+            {% endfor %}
         </div>
-      </div>
     </div>
 
-    <div class="right-panel">
-      <div class="card">
-        <h5 style="margin:0 0 8px 0;">Resumen rápido</h5>
-        <div style="margin-top:8px;">
-          <canvas id="ventasChart" height="200" style="width:100%;"></canvas>
+    <div style="display:flex; flex-direction:column; gap:25px;">
+        
+        <div class="card">
+            <h5 class="fw-bold mb-4">Métodos de Entrega</h5>
+            <div style="height: 250px; width: 100%; position: relative;">
+                <canvas id="deliveryChart"></canvas>
+            </div>
         </div>
 
-        <div style="margin-top:12px; display:flex; justify-content:space-between; gap:8px;">
-          <div>
-            <div class="small-muted">Ingresos este mes</div>
-            <div style="font-weight:700; font-size:1.1rem;">${{ ventas_mes|floatformat:2 }}</div>
-          </div>
-          <div style="text-align:right;">
-            <div class="small-muted">Órdenes</div>
-            <div style="font-weight:700;">{{ ordenes_mes }}</div>
-          </div>
+        <div class="card" style="height: auto;"> 
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                <h5 class="fw-bold m-0">Actividad en Vivo</h5>
+                <span class="badge bg-dark border border-secondary text-white">{{ activity_feed|length }} Eventos</span>
+            </div>
+            
+            <div class="feed-scroll-box">
+                {% for item in activity_feed %}
+                <div class="feed-item">
+                    <div class="feed-line"></div>
+                    <div class="feed-icon" style="color: {{ item.color }} !important; border-color: {{ item.color }}; box-shadow: 0 0 15px {{ item.color }}22;">
+                        <i class="{{ item.icon }}"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold" style="font-size:1rem;">{{ item.titulo }}</div>
+                        <div class="text-muted small">{{ item.desc }}</div>
+                        <div style="font-size:0.75rem; color: rgba(255,255,255,0.4) !important; margin-top:4px;">
+                            {{ item.time|timesince }} atrás
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center pt-4">No hay actividad reciente.</p>
+                {% endfor %}
+            </div>
         </div>
-      </div>
 
-      <div class="card">
-        <h6 style="margin:0 0 8px 0;">Acciones recientes</h6>
-        <div class="small-muted">Últimas operaciones de la plataforma</div>
-        <ul style="margin-top:10px; padding-left:18px;">
-          {% for event in recent_events %}
-            <li class="small-muted">{{ event }}</li>
-          {% empty %}
-            <li class="small-muted">Sin actividad reciente</li>
-          {% endfor %}
-        </ul>
-      </div>
     </div>
 
   </div>
 
 </div>
 
-{% endblock %}
-
-{% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <script>
-  const labels = {{ ventas_labels|default:"[]"|safe }};
-  const dataValues = {{ ventas_values|default:"[]"|safe }};
+document.addEventListener("DOMContentLoaded", function() {
+    console.log("Iniciando Dashboard Scripts...");
 
-  if(document.getElementById('ventasChart')){
-    const ctx = document.getElementById('ventasChart').getContext('2d');
-    new Chart(ctx, {
-      type: 'line',
-      data: { labels: labels, datasets: [{ label: 'Ventas', data: dataValues, borderColor: 'rgba(108,43,217,0.95)', backgroundColor: 'rgba(108,43,217,0.14)', tension:0.3, fill:true }] },
-      options: { plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#bfc7d6' } }, y:{ ticks:{ color:'#bfc7d6' } } } }
-    });
-  }
+    // 1. RECUPERAR DATOS (Usamos 'safe' y un valor por defecto para evitar errores de sintaxis)
+    const salesLabels = {{ chart_sales_labels|safe|default:"[]" }};
+    const salesValues = {{ chart_sales_values|safe|default:"[]" }};
+    const pieLabels = {{ chart_pie_labels|safe|default:"[]" }};
+    const pieValues = {{ chart_pie_values|safe|default:"[]" }};
 
-  function promptBlock(){
-    const id = prompt("Ingrese el ID de la tienda a bloquear:");
-    if(!id) return;
-    if(confirm("Confirmar bloqueo de la tienda ID " + id + "?")){
-      const form = document.createElement('form');
-      form.method = 'post';
-      form.action = "{% url 'MarketplaceAdmin:dashboard' %}";
-      const csrf = document.createElement('input');
-      csrf.type = 'hidden'; csrf.name = 'csrfmiddlewaretoken'; csrf.value = '{{ csrf_token }}';
-      form.appendChild(csrf);
-      const input = document.createElement('input');
-      input.type = 'hidden'; input.name = 'block_tienda'; input.value = id;
-      form.appendChild(input);
-      document.body.appendChild(form);
-      form.submit();
+    // Configuración global de fuentes para ChartJS (Blanco)
+    Chart.defaults.color = '#bfc7d6';
+    Chart.defaults.font.family = "'Segoe UI', 'Helvetica', 'Arial', sans-serif";
+
+    // 2. GRÁFICO DE LINEAS (INGRESOS)
+    const ctxSales = document.getElementById('salesChart');
+    if (ctxSales) {
+        new Chart(ctxSales, {
+            type: 'line',
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: 'Ventas ($)',
+                    data: salesValues,
+                    borderColor: '#6c2bd9', // Morado principal
+                    backgroundColor: 'rgba(108, 43, 217, 0.2)', // Relleno suave
+                    borderWidth: 3,
+                    tension: 0.4, // Curva suave
+                    fill: true,
+                    pointBackgroundColor: '#0f0f13',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#ffffff' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255,255,255,0.05)', borderDash: [5, 5] },
+                        ticks: { color: '#ffffff', callback: function(value) { return '$' + value; } },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
     }
-  }
+
+    // 3. GRÁFICO DONA (DELIVERY)
+    const ctxPie = document.getElementById('deliveryChart');
+    if (ctxPie) {
+        new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: pieLabels,
+                datasets: [{
+                    data: pieValues,
+                    backgroundColor: [
+                        '#6c2bd9', // Morado
+                        '#ff6ec7', // Rosa
+                        '#00ff88', // Verde
+                        '#ffb700'  // Amarillo
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: '#ffffff', usePointStyle: true, padding: 20 }
+                    }
+                },
+                cutout: '75%' // Hace la dona más fina
+            }
+        });
+    }
+});
 </script>
+
 {% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-5" style="max-width: 800px;">
+
+    <h2 class="text-white fw-bold mb-4">
+        <i class="bi bi-arrow-left-right"></i> Publicar Intercambio
+    </h2>
+
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card p-4" style="background:rgba(20,20,30,0.95); border:1px solid #6c2bd9;">
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label class="text-white">Beyblade ofrecido:</label>
+            {{ form.item_ofrecido }}
+
+            <label class="text-white mt-3">Descripción:</label>
+            {{ form.descripcion }}
+
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <label class="text-white">Busco Generación:</label>
+                    {{ form.busco_generacion }}
+                </div>
+                <div class="col-md-6">
+                    <label class="text-white">Busco Tipo:</label>
+                    {{ form.busco_tipo }}
+                </div>
+            </div>
+
+            <label class="text-white mt-3">Foto extra (opcional):</label>
+            {{ form.foto_extra }}
+
+            <button class="btn w-100 mt-4" 
+                    style="background:#6c2bd9; color:white; border-radius:10px;">
+                Publicar Intercambio
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

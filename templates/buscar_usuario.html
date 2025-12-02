@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* === ESTILOS MODERNOS OSCUROS === */
+    :root {
+        --bg-dark: #06060a;
+        --card-bg: #13131a;
+        --border-color: rgba(255, 255, 255, 0.08);
+        --accent: #6c2bd9; /* Morado principal */
+        --accent-glow: rgba(108, 43, 217, 0.4);
+        --text-muted: #a0a0a0;
+    }
+
+    /* Contenedor Principal Centrado */
+    .search-container {
+        max-width: 700px;
+        margin: 60px auto;
+        padding: 0 20px;
+        color: white;
+    }
+
+    /* === BARRA DE BÚSQUEDA === */
+    .search-wrapper {
+        position: relative;
+        margin-bottom: 40px;
+    }
+
+    .search-input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid var(--border-color);
+        padding: 18px 25px 18px 55px; /* Espacio para el icono */
+        border-radius: 50px;
+        color: white;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .search-input:focus {
+        background: rgba(0, 0, 0, 0.4);
+        border-color: var(--accent);
+        box-shadow: 0 0 25px var(--accent-glow);
+        outline: none;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        transition: 0.3s;
+    }
+
+    .search-input:focus + .search-btn {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+    }
+    
+    .search-input:focus ~ .search-icon {
+        color: var(--accent);
+    }
+
+    /* Botón flotante dentro del input */
+    .search-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .search-btn:hover {
+        background: #8b5cf6; /* Morado más claro */
+        box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    /* === RESULTADOS (TARJETAS) === */
+    .results-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .user-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        padding: 15px 20px;
+        border-radius: 16px;
+        transition: all 0.2s ease;
+        animation: fadeIn 0.4s ease-out forwards;
+        opacity: 0; /* Para la animación */
+    }
+
+    /* Animación escalonada (staggered) */
+    .user-card:nth-child(1) { animation-delay: 0.05s; }
+    .user-card:nth-child(2) { animation-delay: 0.1s; }
+    .user-card:nth-child(3) { animation-delay: 0.15s; }
+    .user-card:nth-child(n+4) { animation-delay: 0.2s; }
+
+    .user-card:hover {
+        transform: translateY(-3px) scale(1.01);
+        border-color: var(--accent);
+        background: #1a1a24;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .avatar-placeholder {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #2b2b35, #15151a);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        border: 2px solid var(--border-color);
+    }
+
+    .username {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: white;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-profile {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-muted);
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: 0.2s;
+    }
+
+    .user-card:hover .btn-profile {
+        background: white;
+        color: black;
+        border-color: white;
+    }
+
+    /* === EMPTY STATE === */
+    .empty-state {
+        text-align: center;
+        padding: 60px 0;
+        opacity: 0.6;
+    }
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 15px;
+        color: var(--border-color);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="search-container">
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold mb-2">Encontrar Usuarios</h2>
+        <p style="color: var(--text-muted);">Busca amigos, tiendas o perfiles en la comunidad.</p>
+    </div>
+
+    <form method="get" class="search-wrapper">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" 
+               name="q" 
+               class="search-input" 
+               placeholder="Escribe un nombre de usuario..." 
+               value="{{ q|default:'' }}" 
+               autocomplete="off"
+               autofocus>
+        
+        <button type="submit" class="search-btn">
+            Buscar
+        </button>
+    </form>
+
+    <hr style="border-color: var(--border-color); opacity: 0.3; margin: 30px 0;">
+
+    {% if resultados %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="m-0 fw-bold">Resultados</h5>
+            <span class="badge bg-secondary">{{ resultados|length }} encontrados</span>
+        </div>
+
+        <div class="results-grid">
+            {% for user in resultados %}
+            <div class="user-card">
+                <div class="user-info">
+                    <div class="avatar-placeholder">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <div class="username">{{ user.username }}</div>
+                        {% if user.get_full_name %}
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">{{ user.get_full_name }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <a href="{% url 'User:perfil_publico' user.username %}" class="btn-profile">
+                    Ver perfil <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        
+        <div class="empty-state">
+            {% if q %}
+                <i class="bi bi-emoji-frown empty-icon"></i>
+                <h4>No encontramos a "{{ q }}"</h4>
+                <p>Intenta verificar la ortografía o busca otro nombre.</p>
+            {% else %}
+                <i class="bi bi-people empty-icon"></i>
+                <h4>Explora la comunidad</h4>
+                <p>Escribe un nombre arriba para comenzar la búsqueda.</p>
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* === VARIABLES & DARK THEME === */
+    :root {
+        --bg-body: #06060a;
+        --card-bg: #0f0f13;
+        --border-color: rgba(255, 255, 255, 0.08);
+        --accent-color: #6c2bd9;
+        --text-muted: #a0a0a0;
+        
+        /* Colores de Estado */
+        --st-open-bg: rgba(255, 187, 51, 0.15);
+        --st-open-text: #ffbb33;
+        --st-waiting-bg: rgba(255, 87, 51, 0.15);
+        --st-waiting-text: #ff5733;
+        --st-buyer-bg: rgba(51, 204, 51, 0.15);
+        --st-buyer-text: #33cc33;
+        --st-seller-bg: rgba(51, 153, 255, 0.15);
+        --st-seller-text: #3399ff;
+        --st-cancel-bg: rgba(255, 255, 255, 0.1);
+        --st-cancel-text: #999;
+    }
+
+    /* Reset global */
+    h1, h2, h3, h4, h5, label, p, div, span, i { color: #ffffff; }
+    .text-muted { color: var(--text-muted) !important; }
+
+    .admin-wrap { max-width: 1200px; margin: 0 auto; padding: 40px 15px; }
+
+    /* HEADER */
+    .page-header {
+        display: flex; justify-content: space-between; align-items: flex-end;
+        margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;
+    }
+
+    /* CARD DE FILTROS */
+    .filter-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    /* INPUTS Y SELECTS (CORREGIDO PARA FONDO OSCURO EN OPCIONES) */
+    .form-control, .form-select {
+        background-color: rgba(255,255,255,0.05) !important;
+        border: 1px solid var(--border-color) !important;
+        color: white !important;
+    }
+    .form-control:focus, .form-select:focus {
+        background-color: rgba(255,255,255,0.1) !important;
+        border-color: var(--accent-color) !important;
+        box-shadow: none;
+    }
+    
+    /* --- AQUÍ ESTÁ LA SOLUCIÓN: COLOR DE FONDO PARA LAS OPCIONES --- */
+    select option {
+        background-color: #1a1a1d !important; /* Fondo oscuro sólido para la lista desplegable */
+        color: white !important;               /* Letras blancas */
+    }
+
+    label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; font-weight: 600; }
+
+    /* TARJETA DE RECLAMO (ROW) */
+    .dispute-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: transform 0.2s, border-color 0.2s;
+    }
+    .dispute-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255,255,255,0.2);
+        background: #131318;
+    }
+
+    /* SECCIONES DENTRO DE LA TARJETA */
+    .d-info { display: flex; align-items: flex-start; gap: 15px; }
+    .d-icon {
+        width: 45px; height: 45px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem; color: var(--text-muted);
+    }
+    .d-meta { display: flex; flex-direction: column; }
+    .d-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+    .d-sub { font-size: 0.9rem; color: var(--text-muted) !important; }
+
+    /* BADGES DE ESTADO */
+    .status-badge {
+        padding: 6px 12px; border-radius: 50px;
+        font-size: 0.8rem; font-weight: 700;
+        display: inline-flex; align-items: center; gap: 6px;
+    }
+    .st-open { background: var(--st-open-bg); color: var(--st-open-text) !important; border: 1px solid var(--st-open-text); }
+    .st-waiting { background: var(--st-waiting-bg); color: var(--st-waiting-text) !important; border: 1px solid var(--st-waiting-text); }
+    .st-buyer { background: var(--st-buyer-bg); color: var(--st-buyer-text) !important; border: 1px solid var(--st-buyer-text); }
+    .st-seller { background: var(--st-seller-bg); color: var(--st-seller-text) !important; border: 1px solid var(--st-seller-text); }
+    .st-cancelled { background: var(--st-cancel-bg); color: var(--st-cancel-text) !important; border: 1px solid var(--st-cancel-text); }
+
+    /* BOTÓN DE ACCIÓN */
+    .btn-details {
+        background: transparent;
+        color: white !important;
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.2s;
+        font-size: 0.9rem;
+    }
+    .btn-details:hover {
+        background: white;
+        color: black !important;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        border: 2px dashed var(--border-color);
+        border-radius: 16px;
+        background: rgba(255,255,255,0.01);
+        margin-top: 20px;
+    }
+    .empty-icon {
+        font-size: 4rem;
+        color: var(--border-color);
+        margin-bottom: 15px;
+    }
+    .empty-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+    .empty-desc { color: var(--text-muted) !important; max-width: 400px; margin: 0 auto; }
+</style>
+
+<div class="admin-wrap">
+
+    <div class="page-header">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-shield-exclamation me-2"></i>Gestión de Reclamos</h2>
+            <p class="text-muted m-0">Resolución de conflictos y mediación</p>
+        </div>
+        <div>
+            <span class="badge bg-dark border border-secondary p-2">
+                {{ reclamos|length }} Registros
+            </span>
+        </div>
+    </div>
+
+    <div class="filter-card">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label><i class="bi bi-search me-1"></i> Búsqueda</label>
+                <input type="text" name="q" value="{{ q|default:'' }}" class="form-control" 
+                       placeholder="Buscar por ID de orden o usuario...">
+            </div>
+            
+            <div class="col-md-3">
+                <label><i class="bi bi-funnel me-1"></i> Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="todos">Todos los estados</option>
+                    <option value="open" {% if estado == "open" %}selected{% endif %}>Abierto</option>
+                    <option value="waiting_admin" {% if estado == "waiting_admin" %}selected{% endif %}>Esperando Admin</option>
+                    <option value="resolved_buyer" {% if estado == "resolved_buyer" %}selected{% endif %}>A favor Comprador</option>
+                    <option value="resolved_seller" {% if estado == "resolved_seller" %}selected{% endif %}>A favor Vendedor</option>
+                    <option value="cancelled" {% if estado == "cancelled" %}selected{% endif %}>Cancelado</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label><i class="bi bi-calendar-event me-1"></i> Fecha</label>
+                <select name="fecha" class="form-select">
+                    <option value="">Histórico completo</option>
+                    <option value="hoy" {% if filtro_fecha == "hoy" %}selected{% endif %}>Solo Hoy</option>
+                    <option value="ultimos7" {% if filtro_fecha == "ultimos7" %}selected{% endif %}>Última semana</option>
+                    <option value="mes" {% if filtro_fecha == "mes" %}selected{% endif %}>Este mes</option>
+                </select>
+            </div>
+
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-w-100 fw-bold">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if reclamos %}
+        <div class="d-flex flex-column">
+            {% for r in reclamos %}
+            <div class="dispute-card">
+                
+                <div class="d-info">
+                    <div class="d-icon">
+                        <i class="bi bi-exclamation-octagon"></i>
+                    </div>
+                    <div class="d-meta">
+                        <div class="d-title">
+                            Reclamo #{{ r.id }} <span class="text-muted mx-2">|</span> Orden #{{ r.order.id }}
+                        </div>
+                        <div class="d-sub">
+                            Iniciado por <strong class="text-white">{{ r.creado_por.username }}</strong> &bull; {{ r.fecha_creacion|timesince }} atrás
+                        </div>
+                        <div class="d-sub mt-1" style="color: #fff !important; font-style: italic;">
+                            "{{ r.motivo|truncatechars:60 }}"
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center px-3">
+                    {% if r.estado == "open" %}
+                        <span class="status-badge st-open"><i class="bi bi-unlock"></i> Abierto</span>
+                    {% elif r.estado == "waiting_admin" %}
+                        <span class="status-badge st-waiting"><i class="bi bi-hourglass-split"></i> Esperando Admin</span>
+                    {% elif r.estado == "resolved_buyer" %}
+                        <span class="status-badge st-buyer"><i class="bi bi-check-circle"></i> Ganó Comprador</span>
+                    {% elif r.estado == "resolved_seller" %}
+                        <span class="status-badge st-seller"><i class="bi bi-shop"></i> Ganó Tienda</span>
+                    {% else %}
+                        <span class="status-badge st-cancelled"><i class="bi bi-x-circle"></i> Cancelado</span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <a href="{% url 'MarketplaceAdmin:gestionar_reportes'  %}" class="btn-details">
+                        Gestionar <i class="bi bi-chevron-right ms-1"></i>
+                    </a>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        
+        <div class="empty-state">
+            {% if q or estado or filtro_fecha %}
+                <i class="bi bi-search empty-icon"></i>
+                <div class="empty-title">Sin resultados</div>
+                <div class="empty-desc">
+                    No encontramos reclamos que coincidan con tus filtros actuales.
+                    Intenta buscar otra cosa o limpiar los filtros.
+                </div>
+                <a href="." class="btn btn-outline-light mt-3">Limpiar Filtros</a>
+            {% else %}
+                <i class="bi bi-shield-check empty-icon" style="color: var(--st-buyer-text);"></i>
+                <div class="empty-title">¡Todo en orden!</div>
+                <div class="empty-desc">
+                    No hay reclamos activos en la plataforma en este momento.
+                    Las operaciones están funcionando correctamente.
+                </div>
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

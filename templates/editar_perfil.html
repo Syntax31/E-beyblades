@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* === CONFIGURACIÓN BASE === */
+    :root {
+        --bg-panel: #1b1b29;
+        --border-color: rgba(255, 255, 255, 0.1);
+        --primary-accent: #6c5ce7;
+        --text-white: #ffffff;
+        --input-bg: #121217;
+    }
+
+    /* Forzar texto blanco */
+    h1, h2, h3, h4, h5, label, p, div, span, input, select, textarea {
+        color: var(--text-white) !important;
+    }
+
+    /* === DISEÑO DE TARJETA === */
+    .profile-card {
+        background-color: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        overflow: hidden;
+    }
+
+    /* === AVATAR UPLOAD PERSONALIZADO === */
+    .avatar-wrapper {
+        position: relative;
+        width: 160px;
+        height: 160px;
+        margin: 0 auto;
+    }
+    .avatar-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid var(--bg-panel);
+        box-shadow: 0 0 0 2px var(--primary-accent);
+    }
+    /* Ocultar el input file real */
+    input[type="file"] {
+        display: none; 
+        /* Nota: Si tu widget de Django no permite ocultarlo fácil, 
+           puedes usar opacidad 0 y posicionamiento absoluto, 
+           pero intentaremos estilizar el label */
+    }
+    .avatar-upload-btn {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: var(--primary-accent);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s;
+        border: 2px solid var(--bg-panel);
+    }
+    .avatar-upload-btn:hover {
+        transform: scale(1.1);
+    }
+
+    /* === INPUTS & TEXTAREAS === */
+    .form-control, .form-select {
+        background-color: var(--input-bg) !important;
+        border: 1px solid var(--border-color);
+        color: white !important;
+        padding: 12px;
+        border-radius: 8px;
+    }
+    .form-control:focus, .form-select:focus {
+        background-color: #1a1a20 !important;
+        border-color: var(--primary-accent);
+        box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.25);
+    }
+    .input-group-text {
+        background-color: #2b2b36;
+        border-color: var(--border-color);
+        color: #a0a0a0;
+    }
+
+    /* === TRUCO CSS: CHECKBOXES COMO "CHIPS" === */
+    /* Esto asume que Django renderiza los CheckboxSelectMultiple como <ul><li><label><input>... */
+    .checkbox-grid ul {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .checkbox-grid li {
+        margin: 0;
+    }
+
+    .checkbox-grid label {
+        display: inline-block;
+        background-color: rgba(255,255,255,0.05);
+        border: 1px solid var(--border-color);
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: 0.2s;
+        user-select: none;
+        color: rgba(255,255,255,0.7) !important;
+    }
+
+    /* Estilo cuando el input dentro del label está checkeado (requiere JS o estructura específica) 
+       Como Django pone el input DENTRO del label, usamos :has (Soporte moderno) 
+       o simplemente estiliza el input visiblemente si no funciona */
+    
+    .checkbox-grid label:hover {
+        background-color: rgba(255,255,255,0.1);
+        border-color: white;
+        color: white !important;
+    }
+    
+    /* Si el navegador soporta :has (Chrome/Edge/Safari moderno) esto ilumina el botón al seleccionarlo */
+    .checkbox-grid label:has(input:checked) {
+        background-color: var(--primary-accent);
+        border-color: var(--primary-accent);
+        color: white !important;
+        box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+    }
+
+    /* Fallback visual para el input checkbox si no se quiere ocultar del todo */
+    .checkbox-grid input[type="checkbox"] {
+        accent-color: var(--primary-accent);
+        margin-right: 6px;
+    }
+
+    /* Títulos de sección */
+    .section-title {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--primary-accent) !important;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 5px;
+    }
+</style>
+
+<div class="container mt-5 mb-5" style="max-width: 900px;">
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-gear-wide-connected me-2" style="color: var(--primary-accent)"></i>Configuración de Perfil
+        </h2>
+    
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show bg-dark border-secondary text-white" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="profile-card">
+            <div class="row g-0">
+                
+                <div class="col-md-4 p-4 text-center border-end border-secondary" style="background: rgba(0,0,0,0.2); border-color: var(--border-color) !important;">
+                    
+                    <h6 class="section-title text-center">Identidad Visual</h6>
+
+                    <div class="avatar-wrapper mb-4">
+                        {% if profile.avatar %}
+                            <img src="{{ profile.avatar.url }}" class="avatar-image" id="avatarPreview">
+                        {% else %}
+                            <div class="avatar-image d-flex align-items-center justify-content-center bg-dark">
+                                <i class="bi bi-person text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <label for="{{ form.avatar.id_for_label }}" class="avatar-upload-btn shadow">
+                            <i class="bi bi-camera-fill"></i>
+                        </label>
+                    </div>
+
+                    <div class="d-none">
+                        {{ form.avatar }}
+                    </div>
+
+                    <p class="small white mb-4">
+                        Haz clic en la cámara para cambiar tu foto.<br>Recomendado: 500x500px.
+                    </p>
+
+                    <h6 class="section-title text-center mt-4">Conexiones</h6>
+                    
+                    <div class="mb-3 text-start">
+                        <label class="form-label small">Instagram</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-secondary bg-dark text-white"><i class="bi bi-instagram"></i></span>
+                            {{ form.instagram }} 
+                            </div>
+                    </div>
+
+                    <div class="mb-3 text-start">
+                        <label class="form-label small">TikTok</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-secondary bg-dark text-white"><i class="bi bi-tiktok"></i></span>
+                            {{ form.tiktok }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-8 p-4">
+                    
+                    <h6 class="section-title">Información del Blader</h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Biografía</label>
+                            {{ form.bio }} 
+                            </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Localidad</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                {{ form.localidad }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Tipo de Blader</label>
+                            {{ form.tipo_blader }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Estilo de Combate</label>
+                            {{ form.estilo_beyblade }}
+                        </div>
+                    </div>
+
+                    <h6 class="section-title mt-2">Preferencias de Juego</h6>
+
+                    <div class="mb-4">
+                        <label class="form-label d-block text-white small mb-0">Tipos Favoritos</label>
+                        <div class="checkbox-grid">
+                            {{ form.tipos_favoritos }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label d-block text-white small mb-0">Generaciones Favoritas</label>
+                        <div class="checkbox-grid">
+                            {{ form.generaciones_favoritas }}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <div class="p-3 border-top border-secondary text-end" style="background: rgba(0,0,0,0.2);">
+                <a href="#" class="btn btn-link text-white text-decoration-none me-2">Cancelar</a>
+                <button type="submit" class="btn btn-primary px-5 py-2 fw-bold rounded-pill shadow-sm" 
+                        style="background: var(--primary-accent); border:none;">
+                    <i class="bi bi-save me-2"></i> Guardar Cambios
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+    // Si tienes un ID específico en tu forms.py para el avatar, úsalo aquí. 
+    // Django suele poner id_avatar.
+    const avatarInput = document.querySelector('input[type="file"]');
+    const avatarPreview = document.getElementById('avatarPreview');
+
+    if(avatarInput && avatarPreview) {
+        avatarInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    avatarPreview.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+
+{% endblock %}

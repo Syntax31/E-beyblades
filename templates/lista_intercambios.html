@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* === ESTILOS DEL MERCADO (DARK GAMING) === */
+    :root {
+        --bg-dark: #0b0016;
+        --card-bg: #1a1a24;
+        --accent: #6c2bd9; /* Morado */
+        --accent-hover: #8b5cf6;
+        --text-muted: #a0a0a0;
+        --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+        background-color: var(--bg-dark);
+        background-image: radial-gradient(circle at top right, rgba(108, 43, 217, 0.15), transparent 40%);
+    }
+
+    /* Cabecera */
+    .market-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* Botón Principal (Crear) */
+    .btn-create {
+        background: linear-gradient(135deg, var(--accent), #4c1d95);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 50px;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(108, 43, 217, 0.4);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-create:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(108, 43, 217, 0.6);
+        color: white;
+    }
+
+    /* Tarjeta de Intercambio */
+    .trade-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.3s ease, border-color 0.3s;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .trade-card.my-trade {
+        border-color: rgba(255, 255, 255, 0.3);
+        border-style: dashed;
+    }
+
+    .trade-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--accent);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    /* Imagen */
+    .trade-img-wrapper {
+        height: 220px;
+        width: 100%;
+        background: #121218;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .trade-img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: transform 0.5s;
+    }
+    .trade-card:hover .trade-img { transform: scale(1.05); }
+
+    /* Badge de Usuario */
+    .user-badge {
+        position: absolute; top: 10px; left: 10px;
+        background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+        padding: 5px 12px; border-radius: 20px;
+        font-size: 0.8rem; color: white;
+        display: flex; align-items: center; gap: 6px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Cuerpo */
+    .trade-body {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .trade-title { font-size: 1.1rem; font-weight: 700; color: white; margin-bottom: 5px; }
+    .trade-desc {
+        font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* Etiquetas */
+    .looking-for {
+        background: rgba(255,255,255,0.03); border-radius: 10px; padding: 10px; margin-top: auto;
+    }
+    .looking-label {
+        font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;
+        color: var(--accent); font-weight: bold; display: block; margin-bottom: 5px;
+    }
+    .tag {
+        display: inline-block; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px;
+        background: rgba(255,255,255,0.1); color: white; margin-right: 4px;
+    }
+
+    /* MODALES */
+    .modal-content { background-color: #1a1a24; border: 1px solid var(--border); color: white; }
+    .form-label { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+    .form-control, .form-select {
+        background-color: #0f0f13; border: 1px solid var(--border); color: white;
+    }
+    .form-control:focus, .form-select:focus {
+        background-color: #0f0f13; border-color: var(--accent); color: white; box-shadow: none;
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+
+    <div class="market-header">
+        <div>
+            <h2 class="fw-bold text-white mb-1">
+                <i class="bi bi-arrow-left-right me-2 text-warning"></i>Mercado de Intercambio
+            </h2>
+            <p class="text-muted m-0">Encuentra piezas únicas y completa tu colección.</p>
+        </div>
+        <button class="btn btn-create" data-bs-toggle="modal" data-bs-target="#modalCrearIntercambio">
+            <i class="bi bi-plus-lg me-2"></i>Publicar Intercambio
+        </button>
+    </div>
+
+    <div class="row g-4">
+        {% for trade in trades %}
+        <div class="col-md-6 col-lg-4 col-xl-3">
+            
+            <div class="trade-card {% if trade.usuario == request.user %}my-trade{% endif %}">
+                
+                <div class="trade-img-wrapper">
+                    {% if trade.foto_extra %}
+                        <img src="{{ trade.foto_extra.url }}" class="trade-img" alt="Foto real">
+                    {% elif trade.item_ofrecido.beyblade.imagen %}
+                        <img src="{{ trade.item_ofrecido.beyblade.imagen.url }}" class="trade-img" alt="Beyblade">
+                    {% else %}
+                        <div class="text-muted text-center">
+                            <i class="bi bi-box-seam" style="font-size: 3rem;"></i>
+                            <p class="small mt-2">Sin imagen</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="user-badge">
+                        {% if trade.usuario == request.user %}
+                            <i class="bi bi-person-fill text-warning"></i> Tú
+                        {% else %}
+                            <i class="bi bi-person-circle"></i> {{ trade.usuario.username }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="trade-body">
+                    <h5 class="trade-title">{{ trade.item_ofrecido.beyblade.nombre }}</h5>
+                    <p class="trade-desc">{{ trade.descripcion|default:"Sin descripción adicional." }}</p>
+
+                    <div class="looking-for">
+                        <span class="looking-label"><i class="bi bi-search me-1"></i> Busca:</span>
+                        {% if trade.busco_generacion %}
+                            <span class="tag"><i class="bi bi-layers"></i> {{ trade.busco_generacion }}</span>
+                        {% endif %}
+                        {% if trade.busco_tipo %}
+                            <span class="tag"><i class="bi bi-lightning"></i> {{ trade.busco_tipo }}</span>
+                        {% endif %}
+                        {% if not trade.busco_generacion and not trade.busco_tipo %}
+                            <span class="tag text-muted">Escucha ofertas</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-3">
+                        {% if trade.usuario == request.user %}
+                            <a href="{% url 'User:ver_ofertas' trade.id %}" class="btn btn-sm w-100 d-flex justify-content-between align-items-center" 
+                               style="background: rgba(108, 43, 217, 0.2); border: 1px solid #6c2bd9; color: white; text-decoration:none;">
+                                
+                                <span><i class="bi bi-inbox-fill me-2"></i> Ver Ofertas</span>
+                                
+                                {% if trade.num_ofertas > 0 %}
+                                    <span class="badge bg-danger rounded-pill">{{ trade.num_ofertas }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary rounded-pill" style="opacity: 0.5;">0</span>
+                                {% endif %}
+                            </a>
+                        {% else %}
+                            <button type="button" class="btn btn-outline-light btn-sm w-100 border-0 bg-dark" 
+                                    data-bs-toggle="modal" data-bs-target="#modalContactar{{ trade.id }}">
+                                <i class="bi bi-chat-text-fill me-2 text-info"></i> Enviar Oferta
+                            </button>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+            {% if trade.usuario != request.user %}
+            <div class="modal fade" id="modalContactar{{ trade.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        
+                        <div class="modal-header border-bottom-0">
+                            <h5 class="modal-title fw-bold">Contactar a {{ trade.usuario.username }}</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <form method="post" action="{% url 'User:contactar_trade' trade.id %}">
+                            {% csrf_token %}
+                            <div class="modal-body">
+                                
+                                <div class="d-flex align-items-center gap-3 p-2 mb-3 rounded" style="background: rgba(255,255,255,0.05);">
+                                    {% if trade.item_ofrecido.beyblade.imagen %}
+                                        <img src="{{ trade.item_ofrecido.beyblade.imagen.url }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                                    {% else %}
+                                        <div style="width:50px; height:50px; background:#333; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+                                            <i class="bi bi-box-seam text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <small class="text-muted d-block">Interesado en:</small>
+                                        <strong>{{ trade.item_ofrecido.beyblade.nombre }}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tu Propuesta / Mensaje</label>
+                                    <textarea name="mensaje" class="form-control" rows="3" placeholder="Hola, te ofrezco mi Storm Pegasis nuevo..." required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tu Contacto (WhatsApp/Email)</label>
+                                    <input type="text" name="contacto_info" class="form-control" placeholder="+56 9 1234 5678" required>
+                                </div>
+
+                            </div>
+                            <div class="modal-footer border-top-0">
+                                <button type="button" class="btn btn-link text-white text-decoration-none" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary fw-bold" style="background: var(--accent); border:none;">
+                                    <i class="bi bi-send-fill me-2"></i> Enviar Oferta
+                                </button>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            </div>
+        {% empty %}
+        
+        <div class="col-12 text-center py-5">
+            <div style="opacity: 0.3;">
+                <i class="bi bi-shuffle" style="font-size: 5rem; color: white;"></i>
+            </div>
+            <h3 class="text-white mt-3">No hay intercambios activos</h3>
+            <p class="text-muted">Sé el primero en publicar un Beyblade para cambiar.</p>
+            <button class="btn btn-outline-light mt-2" data-bs-toggle="modal" data-bs-target="#modalCrearIntercambio">
+                Crear publicación
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalCrearIntercambio" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">Nuevo Intercambio</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="post" action="{% url 'User:crear_intercambio' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body pt-4">
+
+                    <div class="mb-4 p-3 rounded" style="background: rgba(255,255,255,0.03);">
+                        <h6 class="text-warning text-uppercase small fw-bold mb-3">
+                            <i class="bi bi-box-arrow-up me-1"></i> Lo que ofreces
+                        </h6>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Selecciona de tu colección</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark border-secondary text-white"><i class="bi bi-collection"></i></span>
+                                {{ form.item_ofrecido }} 
+                            </div>
+                            <div class="form-text text-muted small">Solo aparecen tus items disponibles.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Foto real (Opcional)</label>
+                            {{ form.foto_extra }}
+                        </div>
+
+                        <div class="mb-0">
+                            <label class="form-label">Descripción / Estado</label>
+                            {{ form.descripcion }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3 p-3 rounded" style="background: rgba(255,255,255,0.03);">
+                        <h6 class="text-info text-uppercase small fw-bold mb-3">
+                            <i class="bi bi-search me-1"></i> Lo que buscas
+                        </h6>
+                        
+                        <div class="row">
+                            <div class="col-6 mb-2">
+                                <label class="form-label">Generación</label>
+                                {{ form.busco_generacion }}
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label">Tipo</label>
+                                {{ form.busco_tipo }}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-link text-white text-decoration-none" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-create px-4">Publicar</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // JS para estilizar los inputs de Django automáticos del formulario 'form'
+    document.addEventListener("DOMContentLoaded", function() {
+        const inputs = document.querySelectorAll('#modalCrearIntercambio input, #modalCrearIntercambio select, #modalCrearIntercambio textarea');
+        inputs.forEach(input => {
+            if (input.type === 'checkbox') {
+                input.classList.add('form-check-input');
+            } else {
+                input.classList.add('form-control');
+                if(input.tagName === 'SELECT') input.classList.add('form-select');
+            }
+        });
+    });
+</script>
+
+{% endblock %}

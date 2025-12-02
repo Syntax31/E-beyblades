@@ -19,18 +19,11 @@
         font-weight: 600;
         width: 100%;
         transition: background-color 0.3s ease;
-
-        
     }
     .btn45:hover {
         background-color: #a171f3ff;
     }
-    
-    
-  
 
-
-    /* Banner */
     .store-banner {
         margin-top: 80px;
         width: 100%;
@@ -49,7 +42,6 @@
         filter: brightness(0.85);
     }
 
-    /* Header de la tienda */
     .store-header {
         padding: 25px;
         margin-top: -50px;
@@ -81,7 +73,6 @@
         color: #cbb6ff;
     }
 
-    /* Botón seguir */
     .follow-btn {
         background: var(--accent);
         border: none;
@@ -89,6 +80,7 @@
         padding: 8px 16px;
         border-radius: 10px;
         transition: 0.25s;
+        width: 100%;
     }
     .follow-btn:hover { filter: brightness(1.05); }
 
@@ -99,19 +91,19 @@
         border: none;
         border-radius: 10px;
         transition: 0.25s;
+        width: 100%;
     }
     .unfollow-btn:hover { filter: brightness(1.1); }
 
-    /* Caja de contacto */
     .contact-box {
         background: rgba(255,255,255,0.04);
         border: 1px solid rgba(255,255,255,0.10);
         border-radius: 14px;
         padding: 14px;
         word-wrap: break-word;
+        color: white;
     }
 
-    /* Filtros */
     .filter-btn, .filter-btn2 {
         padding: 6px 14px;
         border-radius: 18px;
@@ -121,6 +113,8 @@
         margin-right: 6px;
         margin-bottom: 6px;
         transition: .2s;
+        text-decoration: none;
+        font-size: 0.9rem;
     }
     .filter-btn.active, .filter-btn2.active,
     .filter-btn:hover, .filter-btn2:hover {
@@ -128,7 +122,6 @@
     }
     .filter-btn2 { font-size: 0.78rem; padding: 4px 10px; }
 
-    /* Producto */
     .product-card {
         background: linear-gradient(180deg,var(--bg-dark-1),var(--bg-dark-2));
         border-radius: 12px;
@@ -144,12 +137,9 @@
 
 </style>
 
-
 <div class="container">
 
-    <!-- ============================ -->
     <!-- ⭐ BANNER -->
-    <!-- ============================ -->
     <div class="store-banner">
         {% if tienda.banner %}
             <img src="{{ tienda.banner.url }}">
@@ -158,9 +148,7 @@
         {% endif %}
     </div>
 
-    <!-- ============================ -->
     <!-- 🏪 ENCABEZADO PRINCIPAL -->
-    <!-- ============================ -->
     <section class="store-header">
 
         <div class="row align-items-center">
@@ -185,25 +173,29 @@
 
             </div>
 
-            <div class="col-md-4 text-end">
+            <div class="col-md-4">
 
                 <!-- SEGUIR / DEJAR DE SEGUIR -->
                 <form method="post" action="{% url 'Store:seguir_tienda' tienda.id %}">
                     {% csrf_token %}
-
                     {% if siguiendo %}
-                        <button class="unfollow-btn">
+                        <button class="unfollow-btn mb-2">
                             <i class="bi bi-person-dash"></i> Dejar de seguir
                         </button>
                     {% else %}
-                        <button class="follow-btn">
+                        <button class="follow-btn mb-2">
                             <i class="bi bi-person-plus"></i> Seguir tienda
                         </button>
                     {% endif %}
-
                 </form>
 
-                <div class="contact-box mt-3">
+                <!-- 🔥 NUEVO: BOTÓN IR A COMPETENCIAS -->
+                <a href="{% url 'Store:competencias_tienda_publica' tienda.id %}"
+                   class="btn btn-outline-light w-100 mb-3">
+                    <i class="bi bi-trophy"></i> Ir a competencias
+                </a>
+
+                <div class="contact-box mt-2">
                     {% if tienda.sitio_web %}
                     <p><i class="bi bi-globe"></i> 
                         <a href="{{ tienda.sitio_web }}" target="_blank" class="text-white">{{ tienda.sitio_web }}</a>
@@ -224,17 +216,14 @@
 
     </section>
 
-
-    <!-- ================================== -->
     <!-- 🔎 BUSCADOR Y FILTROS -->
-    <!-- ================================== -->
     <section class="mt-4">
 
         <!-- Buscador -->
         <form method="get" class="d-flex mb-3">
             <input name="q" type="search" class="form-control me-2"
                    style="background:rgba(255,255,255,0.05); color:white;"
-                   placeholder="Buscar productos...">
+                   placeholder="Buscar productos..." value="{{ q }}">
             <button class="btn btn-light"><i class="bi bi-search"></i></button>
         </form>
 
@@ -271,10 +260,7 @@
 
     </section>
 
-
-    <!-- ================================== -->
     <!-- 🛒 LISTA DE PRODUCTOS -->
-    <!-- ================================== -->
     <section class="mt-3">
 
         <h3 class="text-white mb-3">Productos disponibles</h3>
@@ -303,13 +289,13 @@
                             <span class="stock-badge">Stock {{ p.stock }}</span>
                         </div>
                     </div>
+
                     <form method="post" action="{% url 'ShoppingCart:add_to_cart' p.id %}">
                         {% csrf_token %}
-                        <button class="btn45" >
+                        <button class="btn45">
                             <i class="bi bi-cart-plus"></i> Añadir al carrito
                         </button>
                     </form>
-
 
                 </article>
 

@@ -13,6 +13,63 @@ from django.contrib import messages
 from .models import AdminUser
 from django.http import HttpResponseForbidden
 
+from django.db.models import Q
+from django.utils import timezone
+
+from django.shortcuts import render, redirect
+from django.db.models import Q
+from django.utils import timezone
+# Importa tus modelos (ajusta el path según tu proyecto)
+# from .models import AdminUser, Dispute
+
+def admin_historial_reclamos(request):
+    # 1. CONTROL DE ACCESO
+    admin_id = request.session.get("admin_id")
+    # if not admin_id: return redirect("MarketplaceAdmin:login")
+    
+    # 2. QUERYSET BASE (Optimizada)
+    reclamos = Dispute.objects.select_related("order", "creado_por").order_by("-fecha_creacion")
+
+    # 3. FILTROS
+    q = request.GET.get("q")
+    estado = request.GET.get("estado")
+    filtro_fecha = request.GET.get("fecha")
+
+    # A. Búsqueda Inteligente
+    if q:
+        filtros_q = Q(creado_por__username__icontains=q) # Buscar por usuario siempre
+        
+        # Solo buscamos por ID si lo que escribió el usuario es un número
+        if q.isdigit():
+            filtros_q |= Q(id=q) | Q(order__id=q)
+            
+        reclamos = reclamos.filter(filtros_q)
+
+    # B. Filtro Estado
+    if estado and estado != "todos":
+        reclamos = reclamos.filter(estado=estado)
+
+    # C. Filtro Fecha
+    hoy = timezone.now().date()
+    if filtro_fecha == "hoy":
+        reclamos = reclamos.filter(fecha_creacion__date=hoy)
+    elif filtro_fecha == "ultimos7":
+        start_date = timezone.now() - timezone.timedelta(days=7)
+        reclamos = reclamos.filter(fecha_creacion__gte=start_date)
+    elif filtro_fecha == "mes":
+        reclamos = reclamos.filter(
+            fecha_creacion__year=hoy.year, 
+            fecha_creacion__month=hoy.month
+        )
+
+    # 4. CONTEXTO
+    return render(request, "admin_historial_reclamos.html", {
+        # "admin": admin_user,
+        "reclamos": reclamos,
+        "q": q,
+        "estado": estado,
+        "filtro_fecha": filtro_fecha,
+    })
 
 def admin_login(request):
     if request.method == "POST":
@@ -52,31 +109,194 @@ from MarketplaceAdmin.models import AdminUser
 from Store.models import StoreProfile
 from ShoppingCart.models import Order
 
-@admin_required
+from django.db.models import Count, Q
+
+from django.shortcuts import render, redirect
+from django.db.models import Sum, Count, Q
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
+
+from ShoppingCart.models import Order
+from User.models import StoreProfile
+from MarketplaceAdmin.models import AdminUser
+
+
+# =========================================================
+#  FUNCIÓN PARA FORMATO PESO CHILENO
+def format_clp(value):
+    try:
+        value = int(value)
+        return f"${value:,.0f}".replace(",", ".")
+    except:
+        return "$0"
+
+
+from django.db.models import Q, Sum, Count
+from django.db.models.functions import TruncMonth
+from django.shortcuts import render, redirect
+from django.utils import timezone
+
+
+import json  # <--- IMPORTANTE: Necesario para el gráfico
+from django.shortcuts import render, redirect
+from django.db.models import Sum, Count, Q
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
+# Asumo que tienes tus modelos importados (Order, StoreProfile, AdminUser, etc.)
+# y tu función auxiliar format_clp
+
+import json
+from django.shortcuts import render, redirect
+from django.db.models import Sum, Count, Q
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
+
+import json
+from django.shortcuts import render, redirect
+from django.db.models import Sum, Count, Q
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
+
+# Asegúrate de tener tus modelos importados correctamente
+# from .models import Order, StoreProfile, AdminUser
+
+def format_clp(value):
+    """Formatea números a pesos chilenos (ej: $10.000)"""
+    if value is None: return "$0"
+    return "${:,.0f}".format(value).replace(",", ".")
+
 def admin_dashboard(request):
+    # 1. CONTROL DE ACCESO (Descomentar en producción)
     admin_id = request.session.get("admin_id")
+    # if not admin_id: return redirect("MarketplaceAdmin:login")
 
-    if not admin_id:
-        return redirect("MarketplaceAdmin:login")
-
-    # Obtén el admin real
-    admin_user = AdminUser.objects.get(id=admin_id)
-
+    # --- DATOS GENERALES ---
     total_ordenes = Order.objects.count()
-    total_ventas = Order.objects.aggregate(total=Sum("total"))["total"] or 0
-    saldo_retenido = StoreProfile.objects.aggregate(total=Sum("saldo_pendiente"))["total"] or 0
-    saldo_pagado = StoreProfile.objects.aggregate(total=Sum("saldo_pagado"))["total"] or 0
+    
+    # Sumas (usamos 'or 0' para evitar errores si la DB está vacía)
+    total_ventas_num = Order.objects.aggregate(total=Sum("total"))["total"] or 0
+    saldo_retenido_num = StoreProfile.objects.aggregate(total=Sum("saldo_pendiente"))["total"] or 0
+    saldo_pagado_num = StoreProfile.objects.aggregate(total=Sum("saldo_pagado"))["total"] or 0
 
-    tiendas = StoreProfile.objects.all()
+    # Contadores de Estado (KPIs de alerta)
+    ordenes_conflicto = Order.objects.filter(estado__in=['dispute', 'rejected', 'refunded']).count()
+    ordenes_pendientes = Order.objects.filter(estado='pending').count()
 
-    return render(request, "dashboardad.html", {
+    # --- GRÁFICO 1: VENTAS POR MES (LINEAL) ---
+    ventas_data = (
+        Order.objects.annotate(mes=TruncMonth("fecha_creacion"))
+        .values("mes")
+        .annotate(total=Sum("total"))
+        .order_by("mes")
+    )
+    
+    sales_labels = []
+    sales_values = []
+    
+    if ventas_data:
+        for v in ventas_data:
+            if v["mes"]:
+                sales_labels.append(v["mes"].strftime("%Y-%m"))
+                sales_values.append(float(v["total"]))
+    else:
+        sales_labels = ["Sin datos"]
+        sales_values = [0]
+
+    # --- GRÁFICO 2: MÉTODOS DE ENTREGA (DONA) ---
+    metodos_data = Order.objects.values('metodo_entrega').annotate(count=Count('id'))
+    
+    pie_labels = []
+    pie_values = []
+    
+    if metodos_data:
+        for m in metodos_data:
+            raw_method = m['metodo_entrega']
+            if not raw_method: label_name = "No especificado"
+            elif raw_method == "delivery": label_name = "Envío a Domicilio"
+            elif raw_method == "retiro": label_name = "Retiro en Tienda"
+            else: label_name = raw_method.capitalize()
+            
+            pie_labels.append(label_name)
+            pie_values.append(m['count'])
+    else:
+        pie_labels = ["Sin órdenes"]
+        pie_values = [0]
+
+    # --- FEED DE ACTIVIDAD (MEZCLADO) ---
+    last_orders = Order.objects.select_related('tienda', 'user').order_by('-fecha_creacion')[:20]
+    last_stores = StoreProfile.objects.select_related('user').order_by('-id')[:5]
+
+    activity_feed = []
+
+    # 1. Agregar Órdenes
+    for o in last_orders:
+        activity_feed.append({
+            'tipo': 'venta',
+            'icon': 'bi-currency-dollar',
+            'color': '#00ff88', # Verde
+            'titulo': f"Venta: {o.tienda.nombre_tienda}",
+            'desc': f"{format_clp(o.total)} - {o.get_estado_display()}",
+            'time': o.fecha_creacion,
+            'timestamp': o.fecha_creacion.timestamp()
+        })
+
+    # 2. Agregar Tiendas (CORREGIDO: Usando fecha de registro del usuario)
+    for s in last_stores:
+        if s.user:
+            # Usamos la fecha en que el usuario se registró como aproximación
+            store_date = s.user.date_joined
+        else:
+            # Fallback por si no hay usuario asociado (raro)
+            store_date = timezone.now()
+
+        activity_feed.append({
+            'tipo': 'tienda',
+            'icon': 'bi-shop',
+            'color': '#6c2bd9', # Morado
+            'titulo': "Nueva Tienda",
+            'desc': s.nombre_tienda,
+            'time': store_date, 
+            'timestamp': store_date.timestamp()
+        })
+
+    # Ordenar la lista mezclada cronológicamente (más reciente primero)
+    activity_feed.sort(key=lambda x: x['timestamp'], reverse=True)
+    
+    # --- LISTA DE TIENDAS Y BÚSQUEDA ---
+    tiendas = StoreProfile.objects.annotate(
+        pendientes_pago=Count("order", filter=Q(order__estado="delivered", order__fondos_liberados=False))
+    ).order_by('-saldo_pendiente')
+
+    query = request.GET.get('q')
+    if query:
+        tiendas = tiendas.filter(
+            Q(nombre_tienda__icontains=query) | 
+            Q(descripcion__icontains=query)
+        )
+
+    # --- CONTEXTO PARA EL TEMPLATE ---
+    context = {
+        "now": timezone.now(),
         "total_ordenes": total_ordenes,
-        "total_ventas": total_ventas,
-        "saldo_retenido": saldo_retenido,
-        "saldo_pagado": saldo_pagado,
+        "total_ventas": format_clp(total_ventas_num),
+        "saldo_retenido": format_clp(saldo_retenido_num),
+        "saldo_pagado": format_clp(saldo_pagado_num),
+        
+        "ordenes_conflicto": ordenes_conflicto,
+        "ordenes_pendientes": ordenes_pendientes,
+        
+        # JSON Dumps para que JS lo lea correctamente
+        "chart_sales_labels": json.dumps(sales_labels),
+        "chart_sales_values": json.dumps(sales_values),
+        "chart_pie_labels": json.dumps(pie_labels),
+        "chart_pie_values": json.dumps(pie_values),
+        
         "tiendas": tiendas,
-        "admin": admin_user,
-    })
+        "activity_feed": activity_feed,
+    }
+
+    return render(request, "dashboardad.html", context)
+
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
@@ -97,14 +317,20 @@ from Store.models import StoreProfile
 
 @admin_required
 def admin_pagos_pendientes(request):
+    tienda_id = request.GET.get("tienda_id")
+
     ordenes = Order.objects.filter(
         estado="completed",
         fondos_liberados=False
-    ).order_by("-fecha_creacion")
+    )
+
+    if tienda_id:
+        ordenes = ordenes.filter(tienda_id=tienda_id)
 
     return render(request, "admin_pagos_pendientes.html", {
         "ordenes": ordenes
     })
+
     
 from django.conf import settings
 
@@ -123,8 +349,15 @@ def saldo_integrador():
 
 @admin_required
 def liberar_fondos_admin(request, order_id):
-    orden = get_object_or_404(Order, id=order_id, estado="completed")
+    # 1. Busca la orden solo por ID para evitar el 404 si el estado es distinto
+    orden = get_object_or_404(Order, id=order_id)
 
+    # 2. Valida el estado manualmente
+    if orden.estado != "completed":
+        messages.error(request, f"No se pueden liberar fondos. La orden #{orden.id} está en estado '{orden.estado}', se requiere 'completed'.")
+        return redirect("MarketplaceAdmin:admin_pagos_pendientes")
+
+    # 3. Valida si ya fueron liberados
     if orden.fondos_liberados:
         messages.error(request, "Los fondos de esta orden ya fueron liberados.")
         return redirect("MarketplaceAdmin:admin_pagos_pendientes")

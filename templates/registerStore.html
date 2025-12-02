@@ -53,6 +53,16 @@
         width: 200px;
         height: auto;
     }
+
+    /* Preview de imagen */
+    #preview-img {
+        display: none;
+        width: 150px;
+        height: auto;
+        border-radius: 12px;
+        margin-top: 10px;
+        box-shadow: 0 0 12px rgba(108, 43, 217, 0.7);
+    }
 </style>
 
 
@@ -87,7 +97,8 @@
         {% endif %}
 
 
-        <form method="POST">
+        <!-- 🔥 IMPORTANTE: enctype para subir fotos -->
+        <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
 
             <div class="row">
@@ -112,6 +123,14 @@
                         {{ form.password2.label_tag }}
                         {{ form.password2 }}
                     </div>
+
+                    <!-- 📸 FOTO DE LA TIENDA -->
+                    <div class="mb-3">
+                        {{ form.foto_tienda.label_tag }}
+                        {{ form.foto_tienda }}
+                        <img id="preview-img">
+                    </div>
+
                 </div>
 
                 <!-- COLUMNA DERECHA -->
@@ -157,5 +176,21 @@
     </div>
 
 </div>
+
+<!-- PREVIEW DE IMAGEN -->
+<script>
+    const inputImg = document.querySelector('input[type="file"]');
+    const preview = document.getElementById("preview-img");
+
+    if (inputImg) {
+        inputImg.addEventListener("change", function() {
+            const file = this.files[0];
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = "block";
+            }
+        });
+    }
+</script>
 
 {% endblock %}

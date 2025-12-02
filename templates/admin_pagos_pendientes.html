@@ -1,44 +1,197 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container mt-4">
 
-    <h2>💸 Fondos Pendientes de Liberación</h2>
-    <hr>
+<style>
+    /* Estilos Específicos para esta vista */
+    :root {
+        --card-bg: #1a1a1d;
+        --card-border: rgba(255, 255, 255, 0.08);
+        --text-main: #ffffff;
+        --text-muted: #a0a0a0;
+        --accent-green: #00ff88;
+        --hover-bg: #222226;
+    }
+
+    .page-title {
+        color: var(--text-main);
+        font-weight: 800;
+        margin-bottom: 0;
+    }
+
+    /* Contenedor de la fila (simula la fila de la tabla) */
+    .transaction-card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .transaction-card:hover {
+        transform: translateY(-2px);
+        background-color: var(--hover-bg);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Secciones dentro de la tarjeta */
+    .tx-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(0, 255, 136, 0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent-green);
+        font-size: 1.5rem;
+        margin-right: 20px;
+    }
+
+    .tx-info {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .tx-meta {
+        display: flex;
+        gap: 15px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+    }
+
+    .tx-main-text {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .tx-amount-section {
+        text-align: right;
+        min-width: 150px;
+    }
+
+    .tx-amount {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--accent-green);
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .btn-release {
+        background: transparent;
+        border: 1px solid var(--accent-green);
+        color: var(--accent-green);
+        border-radius: 50px;
+        padding: 5px 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-release:hover {
+        background: var(--accent-green);
+        color: black;
+        box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        border: 2px dashed var(--card-border);
+        border-radius: 16px;
+        color: var(--text-muted);
+    }
+
+    /* Ajustes móviles */
+    @media (max-width: 768px) {
+        .transaction-card {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .tx-icon { display: none; } /* Ocultar icono en móvil para ahorrar espacio */
+        .tx-amount-section {
+            text-align: left;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--card-border);
+            padding-top: 15px;
+        }
+    }
+</style>
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">Fondos por Liberar</h2>
+            <p style="color: #a0a0a0; margin:0;">Gestiona los pagos retenidos a las tiendas</p>
+        </div>
+        
+        {% if ordenes %}
+        <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
+            {{ ordenes|length }} Pendientes
+        </span>
+        {% endif %}
+    </div>
 
     {% if ordenes %}
-        <table class="table table-dark table-striped mt-3">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Tienda</th>
-                    <th>Cliente</th>
-                    <th>Total</th>
-                    <th>Fecha completada</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
+        <div class="d-flex flex-column">
             {% for orden in ordenes %}
-                <tr>
-                    <td>{{ orden.id }}</td>
-                    <td>{{ orden.tienda.nombre_tienda }}</td>
-                    <td>{{ orden.user.username }}</td>
-                    <td>${{ orden.total }}</td>
-                    <td>{{ orden.fecha_creacion|date:"d/m/Y H:i" }}</td>
-                    <td>
-                        <a href="{% url 'MarketplaceAdmin:liberar_fondos' orden.id %}"
-                           class="btn btn-success btn-sm">
-                            Liberar fondos
-                        </a>
-                    </td>
-                </tr>
+            <div class="transaction-card">
+                
+                <div class="d-flex align-items-center">
+                    <div class="tx-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    
+                    <div class="tx-info">
+                        <div class="tx-meta">
+                            <span><i class="bi bi-hash"></i> Orden #{{ orden.id }}</span>
+                            <span><i class="bi bi-calendar3"></i> {{ orden.fecha_creacion|date:"d M Y" }}</span>
+                        </div>
+                        
+                        <div class="tx-main-text">
+                            <i class="bi bi-shop text-muted me-1"></i> {{ orden.tienda.nombre_tienda }}
+                        </div>
+                        <div style="font-size: 0.9rem; color: #a0a0a0;">
+                            Cliente: {{ orden.user.username }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tx-amount-section">
+                    <span class="tx-amount">${{ orden.total }}</span>
+                    
+                    <a href="{% url 'MarketplaceAdmin:liberar_fondos' orden.id %}" class="btn-release">
+                        <i class="bi bi-check-lg"></i> Liberar Fondos
+                    </a>
+                </div>
+
+            </div>
             {% endfor %}
-            </tbody>
-        </table>
+        </div>
 
     {% else %}
-        <p class="white">No hay fondos pendientes de liberación.</p>
+        <div class="empty-state">
+            <i class="bi bi-check-circle-fill" style="font-size: 3rem; color: var(--card-border); margin-bottom: 15px;"></i>
+            <h4>¡Todo al día!</h4>
+            <p>No hay fondos pendientes de liberación en este momento.</p>
+        </div>
     {% endif %}
 
 </div>

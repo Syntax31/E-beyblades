@@ -10,6 +10,28 @@ from django.http import JsonResponse, HttpResponseForbidden, HttpResponse
 from .models import Collection
 from .forms import CollectionForm
 
+from django.shortcuts import render, get_object_or_404
+from .models import Collection
+from django.shortcuts import render, get_object_or_404
+from .models import Collection
+
+def detalle_coleccion(request, coleccion_id):
+    # Traemos la colección
+    coleccion = get_object_or_404(Collection, id=coleccion_id)
+
+    # OPTIMIZACIÓN: Usamos select_related('beyblade') para evitar el problema N+1
+    # Traemos los datos del Beyblade en la misma consulta SQL.
+    items = coleccion.items.select_related('beyblade').order_by('-fecha_agregado')
+
+    # Detectar si el visitante es el dueño (para mostrar botones de editar en el futuro)
+    is_owner = request.user == coleccion.owner
+
+    return render(request, "detalle_coleccion.html", {
+        "coleccion": coleccion,
+        "items": items,
+        "is_owner": is_owner,
+        "total_items": items.count()
+    })
 @login_required
 def list_colecciones(request):
 

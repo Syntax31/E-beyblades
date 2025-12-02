@@ -17,6 +17,8 @@ urlpatterns = [
     path("configurar_mp/", views.configurar_mp, name="configurar_mp"),
     path("saldo/", views.saldo_tienda, name="saldo_tienda"),
 
+
+
     path("webhook/", views.mp_webhook, name="mp_webhook"),
     
     path("ordenes/", views.ordenes_tienda, name="ordenes_tienda"),
@@ -26,6 +28,7 @@ urlpatterns = [
 
     path("orden/<int:order_id>/enviar/", views.marcar_enviado, name="marcar_enviado"),
     path("orden/<int:order_id>/entregada/", views.marcar_entregada, name="marcar_entregada"),
+    
 
     path("orden/<int:order_id>/confirmar-recepcion/", views.confirmar_entrega_usuario, name="confirmar_recepcion"),
     path("orden/<int:order_id>/rechazar/", views.rechazar_orden, name="rechazar_orden"),

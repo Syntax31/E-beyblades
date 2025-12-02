@@ -16,6 +16,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE_DIR=os.path.join(BASE_DIR,'templates')
 
+LOGIN_URL = '/login/'
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
@@ -26,10 +28,13 @@ SECRET_KEY = 'django-insecure-v^wu_fxq4m%nl4j5ap9_k5$k=pucpnv^_ug51^hgu)0agk5&9k
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+BASE_URL = "http://3.140.197.85:8000"
+
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    "reta-riotous-linwood.ngrok-free.dev"
+    "3.140.197.85",  # Tu IP Pública
+    "ec2-3-140-197-85.us-east-2.compute.amazonaws.com" # Tu DNS de AWS
 ]
 
 
@@ -44,7 +49,7 @@ MARKETPLACE_BALANCE = {
 }
 
 # URL donde MercadoPago devolverá el OAuth
-MP_REDIRECT_URI = "http://localhost:8000/ShoppingCart/mercadopago/callback/"
+MP_REDIRECT_URI = f"{BASE_URL}/ShoppingCart/mercadopago/callback/"
 # Application definition
 
 INSTALLED_APPS = [
@@ -56,7 +61,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'User',
     'Post',
-    'Group',
     'PostGroup',
     'Coleccion',
     'Store',
@@ -186,5 +190,5 @@ MEDIA_URL = '/media/'
 DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://reta-riotous-linwood.ngrok-free.dev",
+    BASE_URL,
 ]

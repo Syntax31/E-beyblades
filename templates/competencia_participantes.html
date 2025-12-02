@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h2 class="fw-bold text-white">Participantes — {{ competencia.nombre }}</h2>
+    <p class="white">Listado de inscritos</p>
+
+    <!-- BOTÓN VOLVER SEGÚN QUIÉN VISUALIZA -->
+    {% if es_tienda_duena %}
+        <!-- Si el que mira es la tienda dueña -->
+        <a href="{% url 'Store:gestionar_competencias' %}" class="btn btn-outline-light mb-4">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    {% else %}
+        <!-- Si es usuario visitante vuelve a competencias de la tienda -->
+        <a href="{% url 'Store:competencias_tienda_publica' competencia.tienda.id %}" 
+           class="btn btn-outline-light mb-4">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    {% endif %}
+
+    {% if participantes %}
+        <div class="card p-3" style="background:#1f1f25; border:1px solid rgba(255,255,255,0.2);">
+            <table class="table table-dark table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Usuario</th>
+                        <th>Fecha inscripción</th>
+
+                        {% if es_tienda_duena %}
+                        <th>Acciones</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in participantes %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ p.usuario.user.username }}</td>
+                        <td>{{ p.fecha|date:"d-m-Y H:i" }}</td>
+
+                        {% if es_tienda_duena %}
+                        <td>
+                            <a href="{% url 'Store:eliminar_participante' competencia.id p.id %}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('¿Eliminar a este participante?');">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-people text-muted" style="font-size:4rem;"></i>
+            <h4 class="text-white mt-3">Aún no hay participantes</h4>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

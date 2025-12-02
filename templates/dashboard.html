@@ -8,11 +8,10 @@
     body {
         background-image: url("{% static 'images/dada.png' %}");
         background-size: cover;
-        background-position: center 150px; /* ← mueve la imagen hacia abajo */
+        background-position: center 150px;
         background-attachment: fixed;
         background-repeat: no-repeat;
     }
-
 
     .dashboard-wrapper {
         padding-top: 120px;
@@ -29,7 +28,6 @@
         padding: 20px;
         border: 3px solid #6c2bd9;
         box-shadow: 0 0 20px rgba(108, 43, 217, 0.4);
-        height: auto;
         color: white;
     }
 
@@ -40,6 +38,7 @@
         border: 4px solid #6c2bd9;
         margin: 0 auto;
         display: block;
+        object-fit: cover;
     }
 
     .perfil-name {
@@ -71,31 +70,24 @@
         background: #E1306C;
         box-shadow: 0 0 10px rgba(225,48,108,0.6);
     }
-
     .instagram-btn:hover {
         background: #ff4f8a;
         transform: scale(1.05);
     }
 
     .tiktok-btn {
-        background: #000000;
+        background: #000;
         border: 2px solid #69C9D0;
         box-shadow: 0 0 10px rgba(105,201,208,0.5);
     }
-
     .tiktok-btn:hover {
         background: rgba(0,0,0,0.85);
         transform: scale(1.05);
     }
 
-    /* Perfil info */
     .perfil-info {
         margin-top: 20px;
         font-size: 16px;
-    }
-
-    .perfil-info p {
-        margin-bottom: 8px;
     }
 
     .perfil-tag {
@@ -105,26 +97,7 @@
         border-radius: 10px;
         color: #d5c4ff;
         font-weight: bold;
-    }
-
-    /* Botón editar */
-    .btn-edit {
-        display: block;
-        width: 100%;
-        text-align: center;
-        padding: 12px;
-        background: #6c2bd9;
-        color: white;
-        font-weight: bold;
-        border-radius: 10px;
-        text-decoration: none;
-        margin-top: 20px;
-        transition: 0.3s;
-    }
-
-    .btn-edit:hover {
-        background: #8b5cf6;
-        transform: scale(1.03);
+        margin-top: 4px;
     }
 
     /* Panel principal */
@@ -136,7 +109,6 @@
         border: 2px solid #4b1da8;
         padding: 30px;
         color: white;
-        min-height: 400px;
         box-shadow: 0 0 15px rgba(108, 43, 217, 0.3);
     }
 
@@ -146,9 +118,25 @@
         margin-bottom: 10px;
     }
 
-    .dashboard-sub {
-        font-size: 16px;
-        color: #c9a9ff;
+    .collection-card {
+        background: rgba(20,20,30,0.85);
+        border: 1px solid #6c2bd9;
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: 0 0 12px rgba(108,43,217,0.3);
+        transition: 0.2s;
+    }
+
+    .collection-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0 18px rgba(108,43,217,0.5);
+    }
+
+    .collection-img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 10px;
     }
 
 </style>
@@ -159,82 +147,72 @@
     <div class="perfil-sidebar">
 
         <!-- Avatar -->
-        <img src="{% static 'images/avatar_default.png' %}" class="perfil-avatar">
+        {% if perfil.avatar %}
+            <img src="{{ perfil.avatar.url }}" class="perfil-avatar">
+        {% else %}
+            <img src="{% static 'images/avatar_default.png' %}" class="perfil-avatar">
+        {% endif %}
 
         <!-- Nombre -->
         <div class="perfil-name">{{ user.username }}</div>
 
         <!-- Redes sociales -->
         <div class="social-links">
-
             {% if perfil.instagram %}
-            <a href="https://instagram.com/{{ perfil.instagram }}" target="_blank"
-               class="social-btn instagram-btn">
+            <a href="https://instagram.com/{{ perfil.instagram }}" target="_blank" class="social-btn instagram-btn">
                 📸 Instagram
             </a>
             {% endif %}
 
             {% if perfil.tiktok %}
-            <a href="https://tiktok.com/@{{ perfil.tiktok }}" target="_blank"
-               class="social-btn tiktok-btn">
+            <a href="https://tiktok.com/@{{ perfil.tiktok }}" target="_blank" class="social-btn tiktok-btn">
                 🎵 TikTok
             </a>
             {% endif %}
-
         </div>
 
         <!-- Información del perfil -->
         <div class="perfil-info">
 
-            <p><strong>Correo:</strong> {{ user.email }}</p>
+            <p><strong>Correo:</strong><br>{{ user.email }}</p>
 
-            <p>
-                <strong>Localidad:</strong><br>
-                <span class="perfil-tag">
-                    {{ perfil.localidad|default:"No definida" }}
-                </span>
+            <p><strong>Localidad:</strong><br>
+                <span class="perfil-tag">{{ perfil.localidad }}</span>
             </p>
 
-            <p>
-                <strong>Tipo de Blader:</strong><br>
-                <span class="perfil-tag">
-                    {{ perfil.tipo_blader|default:"No definido" }}
-                </span>
+            <p><strong>Tipo de Blader:</strong><br>
+                <span class="perfil-tag">{{ perfil.tipo_blader }}</span>
             </p>
 
-            <p>
-                <strong>Estilo principal:</strong><br>
-                <span class="perfil-tag">
-                    {{ perfil.estilo_beyblade|default:"No definido" }}
-                </span>
+            <p><strong>Estilo principal:</strong><br>
+                <span class="perfil-tag">{{ perfil.estilo_beyblade }}</span>
             </p>
 
-            <p>
-                <strong>Beyblades favoritos:</strong><br>
-                {% if perfil.tipos_favoritos %}
-                    {% for tipo in perfil.tipos_favoritos %}
-                        <span class="perfil-tag">{{ tipo|title }}</span>
-                    {% endfor %}
-                {% else %}
+            <p><strong>Beyblades favoritos:</strong><br>
+                {% for tipo in perfil.tipos_favoritos %}
+                    <span class="perfil-tag">{{ tipo|title }}</span>
+                {% empty %}
                     <span class="perfil-tag">No elegido</span>
-                {% endif %}
+                {% endfor %}
             </p>
 
-            <p>
-                <strong>Generaciones favoritas:</strong><br>
-                {% if perfil.generaciones_favoritas %}
-                    {% for gen in perfil.generaciones_favoritas %}
-                        <span class="perfil-tag">{{ gen|title }}</span>
-                    {% endfor %}
-                {% else %}
+            <p><strong>Generaciones favoritas:</strong><br>
+                {% for gen in perfil.generaciones_favoritas %}
+                    <span class="perfil-tag">{{ gen|title }}</span>
+                {% empty %}
                     <span class="perfil-tag">No elegido</span>
-                {% endif %}
+                {% endfor %}
             </p>
 
         </div>
 
+        <!-- Botón editar -->
+        <a href="{% url 'User:editar_perfil' %}" class="btn-edit">
+            ✏️ Editar Perfil
+        </a>
 
     </div>
+
 
     <!-- PANEL PRINCIPAL -->
     <div class="dashboard-main">
@@ -243,15 +221,55 @@
         <div class="dashboard-sub">Aquí aparecerán tus estadísticas, colección, rankings y más.</div>
 
         <hr style="border-color:#6c2bd9;">
-        <!-- Dentro del sidebar-eb, en la sección de enlaces para usuario autenticado -->
+
+        <!-- ACCESO COLECCIONES -->
         {% if user.is_authenticated %}
-            ...
-            <a href="{% url 'Coleccion:list_colecciones' %}">
-                <i class="bi bi-collection"></i> Mis Colecciones
+            <a href="{% url 'Coleccion:list_colecciones' %}" style="color:#c9a9ff;">
+                <i class="bi bi-collection"></i> Ver todas mis colecciones
             </a>
-            ...
         {% endif %}
 
+        <!-- ========================= -->
+        <!--    COLECCIONES PÚBLICAS   -->
+        <!-- ========================= -->
+        <h3 class="mt-4" style="color:#d8cfff; font-weight:bold;">📚 Colecciones Públicas</h3>
+
+        {% if colecciones_publicas %}
+            <div class="row mt-3 g-3">
+                {% for coleccion in colecciones_publicas %}
+                <div class="col-md-6">
+
+                    <div class="collection-card">
+
+                        {% if coleccion.imagen_portada %}
+                            <img src="{{ coleccion.imagen_portada.url }}" class="collection-img">
+                        {% else %}
+                            <img src="{% static 'images/no_product.png' %}" class="collection-img">
+                        {% endif %}
+
+                        <h5 class="mt-2" style="color:white;">{{ coleccion.nombre }}</h5>
+
+                        <p style="color:#c9a9ff; font-size:0.9rem;">
+                            {{ coleccion.descripcion|default:"Sin descripción" }}
+                        </p>
+
+                        <a href="{% url 'Coleccion:ver_beyblades' coleccion.id %}"
+                           class="btn btn-sm"
+                           style="background:#6c2bd9; color:white; border-radius:10px;">
+                            Ver colección
+                        </a>
+
+                    </div>
+
+                </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <p class="mt-2" style="opacity:0.7;">No tienes colecciones públicas.</p>
+        {% endif %}
+
+        <hr>
 
         <p style="margin-top:20px; opacity:0.7;">
             Próximamente podrás:

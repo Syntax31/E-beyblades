@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* Estilos locales para esta vista */
+    .offer-container { max-width: 900px; margin: 60px auto; }
+    
+    /* Encabezado del Trade */
+    .trade-summary {
+        background: linear-gradient(135deg, #1a1a24 0%, #0f0f13 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+    .trade-thumb {
+        width: 80px; height: 80px; border-radius: 10px; object-fit: cover;
+        border: 2px solid #6c2bd9;
+    }
+
+    /* Lista de Mensajes */
+    .offer-card {
+        background: #13131a;
+        border-left: 4px solid #6c2bd9; /* Borde morado a la izquierda */
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        transition: 0.2s;
+    }
+    .offer-card:hover { transform: translateX(5px); background: #1a1a24; }
+    
+    .offer-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .offer-user { font-weight: bold; color: white; font-size: 1.1rem; }
+    .offer-date { font-size: 0.8rem; color: #a0a0a0; }
+    
+    .offer-msg { 
+        background: rgba(255,255,255,0.05); 
+        padding: 15px; border-radius: 8px; 
+        color: #e0e0e0; font-style: italic; 
+        margin-bottom: 15px;
+    }
+    
+    .contact-box {
+        display: inline-block;
+        background: rgba(0, 255, 136, 0.1);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        color: #00ff88;
+        padding: 8px 15px;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="container offer-container text-white">
+
+    <a href="{% url 'User:lista_intercambios' %}" class="text-decoration-none text-muted mb-3 d-inline-block hover-white">
+        <i class="bi bi-arrow-left"></i> Volver al Mercado
+    </a>
+
+    <h2 class="mb-4 fw-bold">Ofertas Recibidas</h2>
+
+    <div class="trade-summary">
+        {% if trade.item_ofrecido.beyblade.imagen %}
+            <img src="{{ trade.item_ofrecido.beyblade.imagen.url }}" class="trade-thumb">
+        {% else %}
+            <div class="trade-thumb d-flex align-items-center justify-content-center bg-dark text-muted">
+                <i class="bi bi-box-seam fs-3"></i>
+            </div>
+        {% endif %}
+        <div>
+            <h5 class="m-0 text-white">{{ trade.item_ofrecido.beyblade.nombre }}</h5>
+            <p class="text-muted small m-0">{{ trade.descripcion|truncatechars:100 }}</p>
+            <div class="mt-2">
+                <span class="badge bg-purple border border-light">Tu Publicación</span>
+            </div>
+        </div>
+    </div>
+
+    {% if ofertas %}
+        <h5 class="mb-3 text-muted text-uppercase small fw-bold">Mensajes ({{ ofertas|length }})</h5>
+        
+        {% for oferta in ofertas %}
+        <div class="offer-card">
+            <div class="offer-header">
+                <div class="offer-user">
+                    <i class="bi bi-person-circle me-2 text-info"></i> {{ oferta.interesado.username }}
+                </div>
+                <div class="offer-date">
+                    {{ oferta.fecha_creacion|timesince }} atrás
+                </div>
+            </div>
+
+            <div class="offer-msg">
+                "{{ oferta.mensaje }}"
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="contact-box">
+                    <i class="bi bi-whatsapp me-2"></i> {{ oferta.contacto_info }}
+                </div>
+
+                <div>
+                    <a href="#" class="btn btn-sm btn-outline-light border-0">
+                        Ver perfil <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="text-center py-5 border rounded-3 border-secondary" style="border-style: dashed !important; opacity: 0.5;">
+            <i class="bi bi-inbox fs-1 mb-3 d-block"></i>
+            <h4>Aún no hay ofertas</h4>
+            <p>Espera a que otros usuarios vean tu Beyblade.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

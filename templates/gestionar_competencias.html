@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    :root {
+        --dark-bg: #1a1a1d;
+        --dark-card: #2b2b36;
+        --input-bg: #1f1f25;
+        --border-color: rgba(255,255,255,0.2);
+        --primary-accent: #6c5ce7;
+    }
+
+    h1, h2, h3, h4, h5, h6, p, span, div, label, i {
+        color: #ffffff;
+    }
+
+    .text-muted {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+    /* BOTONES DE ACCIÓN */
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        border: 1px solid var(--border-color);
+        background: rgba(255,255,255,0.05);
+        margin-left: 6px;
+        cursor: pointer;
+        transition: 0.2s ease-in-out;
+    }
+
+    .action-btn i {
+        color: white;
+        font-size: 1rem;
+    }
+
+    /* Hover general */
+    .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    }
+
+    /* Colores específicos */
+    .edit-btn:hover {
+        background: rgba(108, 92, 231, 0.4);
+        border-color: #6c5ce7;
+    }
+
+    .view-btn:hover {
+        background: rgba(0, 200, 255, 0.35);
+        border-color: #00c8ff;
+    }
+
+    .delete-btn:hover {
+        background: rgba(255, 70, 70, 0.25);
+        border-color: #ff4747;
+    }
+
+
+    .modal-content {
+        background-color: var(--dark-bg);
+        border: 1px solid var(--border-color);
+    }
+
+    .competencia-card {
+        background-color: var(--dark-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .competencia-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        border-color: var(--primary-accent);
+    }
+
+    .form-label {
+        color: #ffffff !important;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+    }
+
+    .form-control, .form-select, .input-group-text {
+        background-color: var(--input-bg) !important;
+        border: 1px solid var(--border-color);
+        color: #ffffff !important;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background-color: #25252e !important;
+        border-color: var(--primary-accent);
+        box-shadow: 0 0 0 0.25rem rgba(108, 92, 231, 0.25);
+    }
+
+    .input-group-text {
+        border-right: none;
+    }
+    .input-group-text i {
+        color: #ffffff !important;
+    }
+    .input-group .form-control {
+        border-left: none;
+    }
+
+    textarea { resize: none; }
+
+    .info-item {
+        font-size: 0.9rem;
+        color: #ffffff !important;
+    }
+    .info-item i {
+        color: var(--primary-accent) !important;
+        margin-right: 5px;
+    }
+</style>
+
+<div class="container mt-5">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Gestionar Competencias</h2>
+            <p class="text-muted">Administración de torneos activos</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearCompetenciaModal">
+            <i class="bi bi-plus-lg me-2"></i>Nueva Competencia
+        </button>
+    </div>
+
+    <!-- LISTA DE COMPETENCIAS -->
+    <div class="row">
+        {% for c in competencias %}
+        <div class="col-12 mb-3">
+            <div class="card competencia-card p-3">
+                <div class="row align-items-center">
+                    
+                    <!-- Columna 1: Identidad -->
+                    <div class="col-md-5">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-circle" 
+                                 style="width: 50px; height: 50px; background: rgba(108, 92, 231, 0.2);">
+                                <i class="bi bi-trophy-fill" style="color: var(--primary-accent) !important; font-size: 1.2rem;"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1 fw-bold">{{ c.nombre }}</h5>
+                                <span class="badge bg-secondary rounded-pill" style="font-size: 0.75rem; color: white;">
+                                    {{ c.get_estado_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna 2: Info Técnica -->
+                    <div class="col-md-4 mt-3 mt-md-0 border-start ps-md-4" style="border-color: rgba(255,255,255,0.2) !important;">
+                        <div class="d-flex flex-column gap-1">
+                            <div class="info-item">
+                                <i class="bi bi-calendar-event"></i> {{ c.fecha_inicio|date:"d M" }} - {{ c.fecha_fin|date:"d M Y" }}
+                            </div>
+                            <div class="info-item">
+                                <i class="bi bi-people"></i> Cupo: {{ c.cupo_maximo }} p.
+                            </div>
+                            <div class="info-item">
+                                <i class="bi bi-tag"></i> 
+                                {% if c.precio_inscripcion > 0 %} ${{ c.precio_inscripcion }} {% else %} Gratis {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna 3: Botones -->
+                   <div class="col-md-3 mt-3 mt-md-0 text-end">
+
+                    <div class="btn-group">
+
+                        <!-- BOTÓN EDITAR -->
+                        <button type="button"
+                                class="action-btn edit-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editarCompetenciaModal{{ c.id }}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+
+                        <!-- BOTÓN VER PARTICIPANTES -->
+                        <a href="{% url 'Store:competencia_participantes' c.id %}"
+                        class="action-btn view-btn">
+                            <i class="bi bi-people-fill"></i>
+                        </a>
+
+                        <!-- BOTÓN ELIMINAR -->
+                        <button type="button"
+                                class="action-btn delete-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#eliminarCompetenciaModal{{ c.id }}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                </div>
+            </div>
+        </div>
+        
+        {% empty %}
+        <!-- ESTADO VACÍO -->
+        <div class="col-12 text-center py-5">
+            <div class="mb-3">
+                <i class="bi bi-inbox text-muted" style="font-size: 4rem; opacity: 0.8; color: white !important;"></i>
+            </div>
+            <h4 class="fw-bold">No hay competencias activas</h4>
+            <p class="text-muted">Tu tienda aún no tiene competencias registradas.</p>
+            <button class="btn btn-outline-light mt-2 px-4 rounded-pill" data-bs-toggle="modal" data-bs-target="#crearCompetenciaModal">
+                Crear mi primera competencia
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- MODAL CREAR COMPETENCIA -->
+<div class="modal fade" id="crearCompetenciaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+            
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-trophy-fill text-warning me-2"></i>Crear Competencia
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="crear_competencia" value="1">
+                <div class="modal-body pt-4">
+                    
+                    <!-- Nombre -->
+                    <div class="mb-4">
+                        <label class="form-label">Nombre del Evento</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                            {{ form.nombre }}
+                        </div>
+                        {% if form.nombre.errors %}
+                            <div class="text-danger small mt-1">{{ form.nombre.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="mb-4">
+                        <label class="form-label">Descripción</label>
+                        {{ form.descripcion }}
+                        {% if form.descripcion.errors %}
+                            <div class="text-danger small mt-1">{{ form.descripcion.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Fechas -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Inicio</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                {{ form.fecha_inicio }}
+                            </div>
+                            {% if form.fecha_inicio.errors %}
+                                <div class="text-danger small mt-1">{{ form.fecha_inicio.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mt-3 mt-md-0">
+                            <label class="form-label">Fecha de Fin</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar-check"></i></span>
+                                {{ form.fecha_fin }}
+                            </div>
+                            {% if form.fecha_fin.errors %}
+                                <div class="text-danger small mt-1">{{ form.fecha_fin.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Datos Técnicos -->
+                    <div class="p-3 rounded mb-3" style="background: rgba(255,255,255,0.05);">
+                        <div class="row">
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="form-label">Cupo Máximo</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-people"></i></span>
+                                    {{ form.cupo_maximo }}
+                                </div>
+                                {% if form.cupo_maximo.errors %}
+                                    <div class="text-danger small mt-1">{{ form.cupo_maximo.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="form-label">Precio Inscripción</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    {{ form.precio_inscripcion }}
+                                </div>
+                                {% if form.precio_inscripcion.errors %}
+                                    <div class="text-danger small mt-1">{{ form.precio_inscripcion.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Estado Inicial</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-toggle-on"></i></span>
+                                    {{ form.estado }}
+                                </div>
+                                {% if form.estado.errors %}
+                                    <div class="text-danger small mt-1">{{ form.estado.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary px-5">
+                        Guardar Competencia
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- MODALES EDITAR -->
+{% for c in competencias %}
+<div class="modal fade" id="editarCompetenciaModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-pencil-square text-warning me-2"></i>Editar Competencia
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="editar_competencia" value="1">
+                <input type="hidden" name="comp_id" value="{{ c.id }}">
+
+                <div class="modal-body pt-4">
+                    
+                    <!-- Nombre -->
+                    <div class="mb-4">
+                        <label class="form-label">Nombre del Evento</label>
+                        <input type="text" name="nombre" class="form-control" value="{{ c.nombre }}">
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="mb-4">
+                        <label class="form-label">Descripción</label>
+                        <textarea name="descripcion" class="form-control" rows="3">{{ c.descripcion }}</textarea>
+                    </div>
+
+                    <!-- Fechas -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Inicio</label>
+                            <input type="date" name="fecha_inicio" class="form-control" value="{{ c.fecha_inicio|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-6 mt-3 mt-md-0">
+                            <label class="form-label">Fecha de Fin</label>
+                            <input type="date" name="fecha_fin" class="form-control" value="{{ c.fecha_fin|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+
+                    <!-- Datos Técnicos -->
+                    <div class="p-3 rounded mb-3" style="background: rgba(255,255,255,0.05);">
+                        <div class="row">
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="form-label">Cupo Máximo</label>
+                                <input type="number" name="cupo_maximo" class="form-control" value="{{ c.cupo_maximo }}">
+                            </div>
+                            
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="form-label">Precio Inscripción</label>
+                                <input type="number" step="0.01" name="precio_inscripcion" class="form-control" value="{{ c.precio_inscripcion }}">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Estado</label>
+                                <select name="estado" class="form-select">
+                                    <option value="pendiente" {% if c.estado == "pendiente" %}selected{% endif %}>Pendiente</option>
+                                    <option value="abierta" {% if c.estado == "abierta" %}selected{% endif %}>Inscripciones Abiertas</option>
+                                    <option value="cerrada" {% if c.estado == "cerrada" %}selected{% endif %}>Inscripciones Cerradas</option>
+                                    <option value="finalizada" {% if c.estado == "finalizada" %}selected{% endif %}>Finalizada</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary px-5">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- MODALES ELIMINAR -->
+{% for c in competencias %}
+<div class="modal fade" id="eliminarCompetenciaModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Eliminar Competencia
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="eliminar_competencia" value="1">
+                <input type="hidden" name="comp_id" value="{{ c.id }}">
+
+                <div class="modal-body text-center">
+                    <p>¿Seguro que deseas eliminar <strong>{{ c.nombre }}</strong>?</p>
+                </div>
+
+                <div class="modal-footer border-top-0 justify-content-center">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger px-4">
+                        Eliminar
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% if form.errors %}
+<script>
+    // Si hubo errores al crear, abrimos el modal de creación automáticamente
+    document.addEventListener('DOMContentLoaded', function() {
+        var modal = new bootstrap.Modal(document.getElementById('crearCompetenciaModal'));
+        modal.show();
+    });
+</script>
+{% endif %}
+
+{% endblock %}

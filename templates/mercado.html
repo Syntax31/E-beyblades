@@ -27,7 +27,6 @@
         margin-bottom: 0;
     }
 
-    /* Buscador */
     .search-bar input{
         background: rgba(255,255,255,0.05);
         border: 1px solid rgba(255,255,255,0.1);
@@ -42,7 +41,6 @@
         color: #fff;
     }
 
-    /* Select ordenamiento */
     .sort-select{
         background: rgba(255,255,255,0.05);
         color: white;
@@ -51,7 +49,6 @@
         padding: 6px;
     }
 
-    /* Cards de tiendas */
     .store-card{
         background: linear-gradient(180deg, var(--bg1), var(--bg2));
         border: 1px solid rgba(108,43,217,0.25);
@@ -130,13 +127,11 @@
     <!-- BUSCADOR + ORDENAMIENTO -->
     <div class="d-flex flex-column flex-md-row align-items-center justify-content-between mb-4 gap-3">
 
-        <!-- Buscador -->
         <form class="d-flex search-bar" method="get" action="">
             <input name="q" class="form-control me-2" type="search" placeholder="Buscar tienda..." value="{{ q }}">
             <button class="btn" type="submit"><i class="bi bi-search"></i></button>
         </form>
 
-        <!-- Ordenamiento -->
         <form method="get" class="d-flex gap-2">
             {% if q %}
             <input type="hidden" name="q" value="{{ q }}">
@@ -166,9 +161,9 @@
 
             <article class="store-card">
 
-                <!-- Imagen -->
-                {% if tienda.imagen %}
-                <img src="{{ tienda.imagen.url }}" class="store-img">
+                <!-- FOTO DE TIENDA -->
+                {% if tienda.foto_tienda %}
+                <img src="{{ tienda.foto_tienda.url }}" class="store-img">
                 {% else %}
                 <img src="{% static 'images/no_product.png' %}" class="store-img">
                 {% endif %}

@@ -14,6 +14,166 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from .models import Competencia
+from .forms import CompetenciaForm
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from .models import Competencia
+from .forms import CompetenciaForm
+from django.contrib import messages
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+
+from .models import Competencia
+from .forms import CompetenciaForm
+from .models import Participacion
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, get_object_or_404, redirect
+from Store.models import Competencia, Participacion
+from User.models import UserProfile
+# Store/views.py
+# Store/views.py
+
+@login_required
+def participar_competencia(request, comp_id):
+    competencia = get_object_or_404(Competencia, id=comp_id)
+
+    # Verificar si es inscribible
+    if competencia.estado != "abierta":
+        messages.error(request, "Esta competencia no está abierta a inscripciones.")
+        return redirect("Store:competencias_tienda_publica", competencia.tienda.id)
+
+    # Obtener el perfil del jugador
+    try:
+        profile = request.user.userprofile
+    except UserProfile.DoesNotExist:
+        messages.error(request, "Debes completar tu perfil de usuario antes de participar.")
+        return redirect("User:editar_perfil")
+
+    # Verificar cupos
+    if competencia.participaciones.count() >= competencia.cupo_maximo:
+        messages.error(request, "La competencia ya está llena.")
+        return redirect("Store:competencias_tienda_publica", competencia.tienda.id)
+
+    # Verificar si ya está inscrito
+    ya_existe = Participacion.objects.filter(
+        competencia=competencia,
+        usuario=profile
+    ).exists()
+
+    if ya_existe:
+        messages.info(request, "Ya estás inscrito en esta competencia.")
+        return redirect("Store:competencias_tienda_publica", competencia.tienda.id)
+
+    # Guardar inscripción
+    Participacion.objects.create(
+        competencia=competencia,
+        usuario=profile
+    )
+
+    messages.success(request, "¡Te has inscrito en la competencia!")
+    return redirect("Store:competencias_tienda_publica", competencia.tienda.id)
+
+
+
+@login_required
+def competencia_participantes(request, comp_id):
+    competencia = get_object_or_404(Competencia, id=comp_id)
+
+    participantes = Participacion.objects.filter(
+        competencia=competencia
+    ).select_related("usuario", "usuario__user")
+
+    # Saber si quien mira es la tienda dueña
+    es_tienda_duena = False
+    if hasattr(request.user, 'storeprofile'):
+        es_tienda_duena = (request.user.storeprofile.id == competencia.tienda.id)
+
+    return render(request, "competencia_participantes.html", {
+        "competencia": competencia,
+        "participantes": participantes,
+        "es_tienda_duena": es_tienda_duena,
+    })
+
+@login_required
+def eliminar_participante(request, comp_id, part_id):
+    competencia = get_object_or_404(Competencia, id=comp_id)
+
+    # Solo la tienda dueña puede borrar
+    if not hasattr(request.user, 'storeprofile') or request.user.storeprofile != competencia.tienda:
+        messages.error(request, "No tienes permiso para eliminar participantes.")
+        return redirect("Store:competencia_participantes", comp_id=comp_id)
+
+    participacion = get_object_or_404(Participacion, id=part_id, competencia=competencia)
+    participacion.delete()
+
+    messages.success(request, "Participante eliminado correctamente.")
+    return redirect("Store:competencia_participantes", comp_id=comp_id)
+
+
+@login_required
+def gestionar_competencias(request):
+    tienda = request.user.storeprofile  # perfil de tienda
+    form = CompetenciaForm()  # formulario en blanco por defecto
+
+    if request.method == "POST":
+        # --- CREAR ---
+        if "crear_competencia" in request.POST:
+            form = CompetenciaForm(request.POST)
+            if form.is_valid():
+                nueva = form.save(commit=False)
+                nueva.tienda = tienda
+                nueva.save()
+                messages.success(request, "Competencia creada correctamente.")
+                return redirect("Store:gestionar_competencias")
+            else:
+                messages.error(request, "Corrige los errores del formulario.")
+
+        # --- EDITAR ---
+        elif "editar_competencia" in request.POST:
+            comp_id = request.POST.get("comp_id")
+            competencia = get_object_or_404(Competencia, id=comp_id, tienda=tienda)
+            form_editar = CompetenciaForm(request.POST, instance=competencia)
+            if form_editar.is_valid():
+                form_editar.save()
+                messages.success(request, "Competencia actualizada correctamente.")
+                return redirect("Store:gestionar_competencias")
+            else:
+                messages.error(request, "Corrige los errores del formulario de edición.")
+
+        # --- ELIMINAR ---
+        elif "eliminar_competencia" in request.POST:
+            comp_id = request.POST.get("comp_id")
+            competencia = get_object_or_404(Competencia, id=comp_id, tienda=tienda)
+            competencia.delete()
+            messages.success(request, "Competencia eliminada.")
+            return redirect("Store:gestionar_competencias")
+
+    # LISTADO SIEMPRE
+    competencias = Competencia.objects.filter(tienda=tienda).order_by("-creada_en")
+
+    return render(request, "gestionar_competencias.html", {
+        "competencias": competencias,
+        "form": form,  # si hubo error al crear viene con errores, si no está en blanco
+    })
+    
+@login_required
+def competencias_tienda_publica(request, tienda_id):
+    tienda = get_object_or_404(StoreProfile, id=tienda_id)
+
+    # Puedes filtrar por estado si quieres solo abiertas/pendientes
+    competencias = tienda.competencias.all().order_by("fecha_inicio")
+
+    return render(request, "competencias_tienda_publica.html", {
+        "tienda": tienda,
+        "competencias": competencias,
+    })
+    
 @login_required
 def editar_producto(request, product_id):
     tienda = request.user.storeprofile
@@ -273,4 +433,5 @@ def toggle_follow(request, tienda_id):
         messages.success(request, "Ahora sigues esta tienda.")
 
     return redirect("Store:ver_tienda", id=tienda_id)
+
 
